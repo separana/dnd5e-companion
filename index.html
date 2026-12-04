@@ -6,25 +6,35 @@
   <title>D&amp;D 5e – Tabletop Companion</title>
   <meta name="theme-color" content="#0b0d10">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/jpg" href="icon.jpg?v=2">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="icon" type="image/jpg" href="icon.jpg?v=5">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
-<body>
+<body class="theme-sam">
   <header>
     <div class="wrap header-flex">
       <div class="char-identity">
         <img id="charAvatar" src="sam.jpg" alt="Portret" class="avatar">
         <div>
-          <h1 id="charTitle">Sam</h1>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h1 id="charTitle">Sam</h1>
+            <button id="btnInspire" class="insp-coin" title="Heroic Inspiration aan/uit">✦ Inspiration</button>
+          </div>
           <div class="sub" id="charSub">Level 3 Human Champion Fighter • Folk Hero</div>
         </div>
       </div>
-      <select id="charSelect" aria-label="Kies personage"></select>
+
+      <div class="header-actions">
+        <div class="level-controls">
+          <button id="btnLevelUp" class="primary" title="Stijg een level en kies nieuwe abilities/feats">⬆️ Level Up</button>
+          <button id="btnLevelDown" style="padding:7px 9px;font-size:12px" title="Laatste level-up ongedaan maken">↩</button>
+        </div>
+        <select id="charSelect" aria-label="Kies personage"></select>
+      </div>
     </div>
   </header>
 
   <div class="toolbar">
-    <div class="wrap">
+    <div class="wrap toolbar-flex">
       <div class="tabs">
         <div class="tab active" id="tab-char">Combat &amp; Skills</div>
         <div class="tab" id="tab-bag">Inventory &amp; Goud</div>
@@ -32,12 +42,26 @@
         <div class="tab" id="tab-party">Party</div>
         <div class="tab" id="tab-rules">Roleplay &amp; Regels</div>
       </div>
+
+      <div class="playstyle-toggle" title="Kies of je met echte dobbelstenen aan tafel speelt of digitaal rolt">
+        <button id="btnPlayDigital" class="play-btn active">💻 Digitale Dice</button>
+        <button id="btnPlayPhysical" class="play-btn">🎲 Fysieke Dice</button>
+      </div>
     </div>
   </div>
 
   <main>
     <!-- TAB 1: COMBAT & SKILLS -->
     <section id="view-char">
+      <!-- Turn Economy Tracker -->
+      <div class="turn-bar">
+        <span class="small" style="font-weight:700">BEURT:</span>
+        <button class="turn-chip" data-turn="action">⚔️ Action</button>
+        <button class="turn-chip" data-turn="bonus">⚡ Bonus Action</button>
+        <button class="turn-chip" data-turn="reaction">🛡️ Reaction</button>
+        <button id="btnResetTurn" style="margin-left:auto;padding:4px 9px;font-size:11px">↻ Nieuwe beurt</button>
+      </div>
+
       <div class="panel">
         <div class="hp-header">
           <div>
@@ -88,23 +112,29 @@
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Abilities (tik om te rollen)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="label">Abilities &amp; Checks</div>
+          <div class="small" id="featsSummaryTxt"></div>
+        </div>
         <div class="ability-grid" id="abilityGrid"></div>
 
         <details class="skills-details">
-          <summary>▸ Alle 18 Skills &amp; Saving Throws bekijken (1-klik roll)</summary>
+          <summary>▸ Alle 18 Skills &amp; Saving Throws bekijken</summary>
           <div class="saves-row" id="savesGrid"></div>
           <div class="skills-grid" id="skillsGrid"></div>
         </details>
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Class Resources &amp; Gebruik</div>
+        <div class="label" style="margin-bottom:8px">Class Resources &amp; Gebruik (schaalt met level)</div>
         <div id="resourcesList" class="res-list"></div>
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Snelle Aanvallen &amp; Acties</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <div class="label">Snelle Aanvallen &amp; Acties</div>
+          <div id="actionTogglesWrap" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+        </div>
         <div id="actionsList" class="act-list"></div>
       </div>
     </section>
@@ -127,7 +157,29 @@
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Munitie &amp; Verbruik (tik - / +)</div>
+        <div class="label" style="margin-bottom:8px">Magische Wapen- &amp; Armor-Upgrades (past direct stats aan)</div>
+        <div class="upgrade-grid">
+          <label class="small">Wapen Bonus
+            <select id="selWeaponBonus" style="width:100%;margin-top:4px">
+              <option value="0">+0 Standaard Wapen</option>
+              <option value="1">+1 Magisch Wapen (+1 Hit &amp; Dmg)</option>
+              <option value="2">+2 Magisch Wapen (+2 Hit &amp; Dmg)</option>
+              <option value="3">+3 Magisch Wapen (+3 Hit &amp; Dmg)</option>
+            </select>
+          </label>
+          <label class="small">Armor / Schild Bonus
+            <select id="selArmorBonus" style="width:100%;margin-top:4px">
+              <option value="0">+0 Standaard Uitrusting</option>
+              <option value="1">+1 Armor / Ring of Protection (+1 AC)</option>
+              <option value="2">+2 Armor / Shield (+2 AC)</option>
+              <option value="3">+3 Legendarisch (+3 AC)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="label" style="margin-bottom:8px">Healing Potions &amp; Verbruik</div>
         <div id="consumablesList" class="res-list"></div>
       </div>
 
@@ -135,7 +187,7 @@
         <div class="label" style="margin-bottom:8px">Wapens, Uitrusting &amp; Persoonlijke Spullen</div>
         <div id="gearList" class="gear-list"></div>
         <div class="bar" style="margin-top:10px">
-          <input id="newGearInput" type="text" placeholder="Nieuw item toevoegen (bv. Healing Potion)..." style="flex:1">
+          <input id="newGearInput" type="text" placeholder="Nieuw item toevoegen (bv. Cloak of Protection)..." style="flex:1">
           <button id="btnAddGear" class="primary">+ Item</button>
         </div>
       </div>
@@ -144,7 +196,7 @@
     <!-- TAB 3: DOBBELSTENEN -->
     <section id="view-dice" style="display:none">
       <div class="panel">
-        <div class="dice-result-box">
+        <div class="dice-result-box" id="diceResultBox">
           <div class="small" id="rollFormula">Kies een dobbelsteen of actie</div>
           <div class="roll-total" id="rollTotal">—</div>
           <div class="small" id="rollDetail"></div>
@@ -164,6 +216,7 @@
           <button class="die-btn" data-die="6">d6</button>
           <button class="die-btn" data-die="4">d4</button>
           <button class="die-btn" data-die="100">d100</button>
+          <button id="btnSoundToggle" class="die-btn" style="font-size:13px">🔊 Geluid</button>
         </div>
       </div>
 
@@ -204,7 +257,17 @@
     </section>
   </main>
 
+  <!-- LEVEL-UP WIZARD MODAL -->
+  <div id="levelModal" class="modal-backdrop" style="display:none">
+    <div class="modal-card" id="levelModalContent"></div>
+  </div>
+
+  <!-- FYSIEKE DICE REKENHULP MODAL -->
+  <div id="physDiceModal" class="modal-backdrop" style="display:none">
+    <div class="modal-card" id="physDiceContent"></div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=4" defer></script>
+  <script src="script.js?v=5" defer></script>
 </body>
 </html>

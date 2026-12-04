@@ -4,6 +4,9 @@
 }
 body.theme-sam{--gold:#eacb6b;--brand:#67b7ff}
 body.theme-waldor{--gold:#c084fc;--brand:#38bdf8}
+body.theme-guy{--gold:#38bdf8;--brand:#818cf8}
+body.theme-bard{--gold:#f472b6;--brand:#fbbf24}
+body.theme-bard-dimio{--gold:#a78bfa;--brand:#f87171}
 body.theme-thrain{--gold:#fb923c;--brand:#f87171}
 
 *{box-sizing:border-box}
@@ -14,6 +17,9 @@ body{
   font-family:system-ui,-apple-system,Segoe UI,Inter,Roboto
 }
 body.theme-waldor{background:radial-gradient(900px 600px at 75% -15%, rgba(192,132,252,.12), transparent 55%),var(--bg)}
+body.theme-guy{background:radial-gradient(900px 600px at 75% -15%, rgba(56,189,248,.14), transparent 55%),var(--bg)}
+body.theme-bard{background:radial-gradient(900px 600px at 75% -15%, rgba(244,114,182,.12), transparent 55%),var(--bg)}
+body.theme-bard-dimio{background:radial-gradient(900px 600px at 75% -15%, rgba(167,139,250,.15), transparent 55%),var(--bg)}
 body.theme-thrain{background:radial-gradient(900px 600px at 75% -15%, rgba(251,146,60,.12), transparent 55%),var(--bg)}
 
 header{border-bottom:1px solid var(--soft);background:rgba(11,13,16,.95);backdrop-filter:blur(8px)}
@@ -32,7 +38,7 @@ h2{margin:0;font-size:17px}
 .sub{color:var(--muted);font-size:12px;margin-top:2px}
 .muted{color:var(--muted);font-weight:400}
 
-.insp-coin{
+.insp-coin,.persona-btn{
   padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;
   border:1px solid var(--soft);background:#121821;color:var(--muted);transition:all .2s
 }
@@ -40,6 +46,8 @@ h2{margin:0;font-size:17px}
   border-color:var(--gold);background:rgba(234,203,107,.18);color:var(--gold);
   box-shadow:0 0 12px rgba(234,203,107,.28)
 }
+.persona-btn{border-color:var(--gold);color:var(--gold);background:rgba(244,114,182,.12)}
+.persona-btn.dimio{border-color:#a78bfa;color:#ddd6fe;background:rgba(139,92,246,.22)}
 
 .toolbar{position:sticky;top:0;z-index:9;background:rgba(11,13,16,.94);border-bottom:1px solid var(--soft);backdrop-filter:blur(8px)}
 .toolbar-flex{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -52,8 +60,8 @@ h2{margin:0;font-size:17px}
 .play-btn.active{background:rgba(103,183,255,.18);color:#eaf1fa;border:1px solid rgba(103,183,255,.45)}
 
 select,input{background:#121821;border:1px solid var(--soft);color:var(--text);border-radius:11px;padding:8px 10px;font-size:13px;outline:none}
-button{border:1px solid var(--soft);background:linear-gradient(180deg,#1b232c,#141a22);color:var(--text);padding:8px 12px;border-radius:11px;cursor:pointer;font-size:13px;font-weight:600;transition:transform .12s,border-color .2s}
-button:active{transform:scale(.96)}
+button,.file-btn{border:1px solid var(--soft);background:linear-gradient(180deg,#1b232c,#141a22);color:var(--text);padding:8px 12px;border-radius:11px;cursor:pointer;font-size:13px;font-weight:600;transition:transform .12s,border-color .2s;display:inline-flex;align-items:center;justify-content:center}
+button:active,.file-btn:active{transform:scale(.96)}
 button.primary{border-color:var(--gold);background:linear-gradient(180deg,rgba(234,203,107,.22),rgba(234,203,107,.08));color:#f7e7ac}
 button.dmg{border-color:rgba(248,113,113,.45);color:#fca5a5}
 button.heal{border-color:rgba(58,215,164,.45);color:#6ee7b7}
@@ -72,6 +80,7 @@ main{max-width:960px;margin:0 auto;padding:12px 16px 40px}
 }
 .turn-chip{padding:5px 10px;font-size:12px;border-radius:8px;background:#121821;border:1px solid var(--soft)}
 .turn-chip.used{opacity:.42;text-decoration:line-through;border-color:#26303d}
+.turn-chip.conc-on{border-color:var(--brand);background:rgba(103,183,255,.16);color:#bfe0ff;opacity:1;text-decoration:none}
 
 /* HP & Stats */
 .hp-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -143,7 +152,7 @@ main{max-width:960px;margin:0 auto;padding:12px 16px 40px}
 .gold-val{font-size:28px;font-weight:900;color:var(--gold);margin-top:2px}
 .upgrade-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:520px){.upgrade-grid{grid-template-columns:1fr}}
-.gear-item{display:flex;justify-content:space-between;align-items:center;background:#121821;border:1px solid var(--soft);border-radius:10px;padding:8px 12px;font-size:13px}
+.gear-item{display:flex;justify-content:space-between;align-items:center;background:#121821;border:1px solid var(--soft);border-radius:10px;padding:8px 12px;font-size:13px;gap:8px}
 
 /* Dice */
 .dice-result-box{text-align:center;padding:16px;background:#0a0e13;border:1px solid var(--soft);border-radius:12px;margin-bottom:12px;transition:transform .15s}
@@ -160,16 +169,20 @@ main{max-width:960px;margin:0 auto;padding:12px 16px 40px}
 .roll-log{display:grid;gap:6px;max-height:260px;overflow-y:auto;font-size:12px}
 .log-row{display:flex;justify-content:space-between;padding:6px 8px;background:#121821;border-radius:8px;border:1px solid #1b2430;gap:8px}
 
-/* Party */
+/* Party & Companions */
 .party-card{background:var(--panel);border:1px solid var(--soft);border-radius:13px;padding:12px;display:grid;gap:8px}
-.cond-row{display:flex;gap:5px;flex-wrap:wrap}
-.cond-chip{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--soft);background:#121821;color:var(--muted);cursor:pointer}
+.party-card.hero-linked{border-color:rgba(234,203,107,.45)}
+.party-avatar{width:38px;height:38px;border-radius:10px;object-fit:cover;border:1px solid var(--gold);background:#151c24}
+.cond-row{display:flex;gap:6px;flex-wrap:wrap}
+.cond-chip{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--soft);background:#121821;color:var(--muted);cursor:pointer}
 .cond-chip.on{border-color:var(--bad);background:rgba(248,113,113,.15);color:#fca5a5;font-weight:700}
+.roster-chip{font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid var(--soft);background:#121821;color:#cfe0f3;cursor:pointer;font-weight:600}
+.roster-chip.in-party{border-color:var(--ok);background:rgba(58,215,164,.14);color:#6ee7b7}
 
 .rule-item{padding:8px 0;border-bottom:1px solid #19222d;font-size:13px;line-height:1.45}
 .rule-item:last-child{border-bottom:none}
 
-/* Modals (Level-Up Wizard & Fysieke Dice Rekenhulp) */
+/* Modals */
 .modal-backdrop{
   position:fixed;inset:0;z-index:60;background:rgba(4,6,9,.84);backdrop-filter:blur(8px);
   display:flex;align-items:center;justify-content:center;padding:16px

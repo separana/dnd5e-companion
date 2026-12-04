@@ -6,8 +6,8 @@
   <title>D&amp;D 5e – Tabletop Companion</title>
   <meta name="theme-color" content="#0b0d10">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/jpg" href="icon.jpg?v=5">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="icon" type="image/jpg" href="icon.jpg?v=6">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="theme-sam">
   <header>
@@ -18,6 +18,7 @@
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <h1 id="charTitle">Sam</h1>
             <button id="btnInspire" class="insp-coin" title="Heroic Inspiration aan/uit">✦ Inspiration</button>
+            <button id="btnPersona" class="persona-btn" style="display:none" title="Wissel tussen Exaltio en Dimio">🎭 Exaltio</button>
           </div>
           <div class="sub" id="charSub">Level 3 Human Champion Fighter • Folk Hero</div>
         </div>
@@ -28,7 +29,8 @@
           <button id="btnLevelUp" class="primary" title="Stijg een level en kies nieuwe abilities/feats">⬆️ Level Up</button>
           <button id="btnLevelDown" style="padding:7px 9px;font-size:12px" title="Laatste level-up ongedaan maken">↩</button>
         </div>
-        <select id="charSelect" aria-label="Kies personage"></select>
+        <select id="charSelect" aria-label="Kies actieve Hero"></select>
+        <button id="btnNewChar" style="padding:7px 10px" title="Nieuwe Hero of Companion aanmaken">+ Hero</button>
       </div>
     </div>
   </header>
@@ -39,7 +41,7 @@
         <div class="tab active" id="tab-char">Combat &amp; Skills</div>
         <div class="tab" id="tab-bag">Inventory &amp; Goud</div>
         <div class="tab" id="tab-dice">Dobbelstenen</div>
-        <div class="tab" id="tab-party">Party</div>
+        <div class="tab" id="tab-party">Party &amp; Companions</div>
         <div class="tab" id="tab-rules">Roleplay &amp; Regels</div>
       </div>
 
@@ -53,12 +55,12 @@
   <main>
     <!-- TAB 1: COMBAT & SKILLS -->
     <section id="view-char">
-      <!-- Turn Economy Tracker -->
       <div class="turn-bar">
         <span class="small" style="font-weight:700">BEURT:</span>
         <button class="turn-chip" data-turn="action">⚔️ Action</button>
         <button class="turn-chip" data-turn="bonus">⚡ Bonus Action</button>
         <button class="turn-chip" data-turn="reaction">🛡️ Reaction</button>
+        <button id="btnConcentrate" class="turn-chip" title="Concentratie op een spreuk aan/uit">🔮 Concentratie</button>
         <button id="btnResetTurn" style="margin-left:auto;padding:4px 9px;font-size:11px">↻ Nieuwe beurt</button>
       </div>
 
@@ -126,8 +128,21 @@
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Class Resources &amp; Gebruik (schaalt met level)</div>
+        <div class="label" style="margin-bottom:8px">Class Resources &amp; Spell Slots (schaalt met level)</div>
         <div id="resourcesList" class="res-list"></div>
+      </div>
+
+      <!-- SPELLBOOK (verschijnt automatisch bij Spellcasters zoals Exaltio/Dimio) -->
+      <div class="panel" id="spellbookPanel" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <div class="label">Spellbook &amp; Cantrips</div>
+          <div class="small" id="spellStatsTxt">Spell Save DC 13 • Spell Attack +5</div>
+        </div>
+        <div id="spellList" class="gear-list"></div>
+        <div class="bar" style="margin-top:10px">
+          <input id="newSpellInput" type="text" placeholder="Nieuwe spreuk toevoegen (bv. Lvl 1: Healing Word (Bonus Action))..." style="flex:1">
+          <button id="btnAddSpell" class="primary">+ Spreuk</button>
+        </div>
       </div>
 
       <div class="panel">
@@ -229,29 +244,50 @@
       </div>
     </section>
 
-    <!-- TAB 4: PARTY & VIJANDEN -->
+    <!-- TAB 4: PARTY & COMPANIONS -->
     <section id="view-party" style="display:none">
       <div class="panel">
+        <div class="label" style="margin-bottom:6px">Roster: Zet Heroes als Actieve Companion in de Party (live HP/AC koppeling)</div>
+        <div class="small" style="margin-bottom:10px">Klik op een held om hem/haar aan de party toe te voegen, of tik op <b>Speel als Hero</b> om het volledige karakterblad te openen.</div>
+        <div id="rosterChips" class="cond-row"></div>
+      </div>
+
+      <div class="panel">
+        <div class="label" style="margin-bottom:6px">Losse NPC / Vijand toevoegen</div>
         <div class="bar">
-          <input id="newMemberName" type="text" placeholder="Naam (bv. Lore Bard / Goblin 1)" style="flex:1;min-width:140px">
+          <input id="newMemberName" type="text" placeholder="Naam (bv. Goblin 1 / Wolf)" style="flex:1;min-width:140px">
           <input id="newMemberHp" type="number" placeholder="Max HP" style="width:85px">
           <input id="newMemberAc" type="number" placeholder="AC" style="width:70px">
-          <button id="btnAddMember" class="primary">+ Toevoegen</button>
+          <button id="btnAddMember" class="primary">+ NPC / Vijand</button>
         </div>
       </div>
+
       <div id="partyList" class="party-list"></div>
     </section>
 
-    <!-- TAB 5: ROLEPLAY & REGELS -->
+    <!-- TAB 5: ROLEPLAY, REGELS & SYNC -->
     <section id="view-rules" style="display:none">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <div class="label">Sessie Sync &amp; Backup (JSON)</div>
+            <div class="small">Deel alle characters, levels, HP en loot met je vriend of bewaar een backup.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btnExportJson" class="primary">💾 Exporteer JSON</button>
+            <label class="file-btn">📂 Importeer JSON<input type="file" id="inpImportJson" accept=".json" style="display:none"></label>
+          </div>
+        </div>
+      </div>
+
       <div class="panel" id="charProfileBox"></div>
       <div class="panel" id="charNotesBox"></div>
       <div class="panel">
         <div class="label" style="margin-bottom:8px">Handige 5e Combat Regels</div>
         <div class="rule-item"><b>Beurt-opbouw:</b> 1 Movement + 1 Action + evt. 1 Bonus Action + 1 Reaction (buiten je beurt, bv. Opportunity Attack).</div>
+        <div class="rule-item"><b>Concentratie Check:</b> Krijg je schade terwijl je op een spreuk concentreert? Rol een <b>Constitution Saving Throw</b> tegen <b>DC 10</b> of <b>de helft van de schade</b> (hoogste telt).</div>
         <div class="rule-item"><b>Shove Prone + Grapple combo:</b> Vervang 1 aanval door <i>Shove</i> (Athletics vs. Athletics/Acrobatics) om doelwit Prone te duwen (melee aanvallen hebben Advantage). Gebruik daarna <i>Grapple</i> zodat snelheid 0 wordt en hij niet kan opstaan.</div>
         <div class="rule-item"><b>Help Actie:</b> Geef een bondgenoot Advantage op de eerstvolgende aanval tegen een vijand binnen 5 ft van jou.</div>
-        <div class="rule-item"><b>Dodge Actie:</b> Aanvallen tegen jou hebben Disadvantage tot je volgende beurt, en je hebt Advantage op Dexterity saves.</div>
         <div class="rule-item"><b>Death Saves:</b> Op 0 HP rol je elke beurt een kale d20: 10+ = succes (3x = stabiel), 9 of lager = faal (3x = dood). Natuurlijke 20 = direct terug met 1 HP!</div>
       </div>
     </section>
@@ -267,7 +303,12 @@
     <div class="modal-card" id="physDiceContent"></div>
   </div>
 
+  <!-- NIEUW PERSONAGE MODAL -->
+  <div id="newCharModal" class="modal-backdrop" style="display:none">
+    <div class="modal-card" id="newCharContent"></div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=5" defer></script>
+  <script src="script.js?v=6" defer></script>
 </body>
 </html>

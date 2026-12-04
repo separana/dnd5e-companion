@@ -27,12 +27,14 @@ const FEAT_CATALOG = [
   { id: 'sentinel', name: 'Sentinel', desc: 'Als je een Opportunity Attack raakt, wordt de snelheid van het doelwit 0 voor de rest van de beurt.' },
   { id: 'sharpshooter', name: 'Sharpshooter', desc: 'Geen Disadvantage op lange afstand, negeert half/three-quarters cover, optioneel -5 Hit voor +10 Damage.' },
   { id: 'mobile', name: 'Mobile', desc: '+10 ft snelheid en vijanden die je aanvalt kunnen deze beurt geen Opportunity Attack tegen je doen.' },
-  { id: 'heavy_armor', name: 'Heavy Armor Master (+1 STR)', desc: '+1 Strength en niet-magische bludgeoning/piercing/slashing schade wordt met 3 verminderd in Heavy Armor.' }
+  { id: 'warcaster', name: 'War Caster', desc: 'Advantage op Constitution saving throws om concentratie op spreuken vast te houden.' },
+  { id: 'heavy_armor', name: 'Heavy Armor Master (+1 STR)', desc: '+1 Strength en niet-magische fysieke schade wordt met 3 verminderd in Heavy Armor.' }
 ];
 
-const CHARACTERS = {
+const BUILTIN_CHARACTERS = {
   sam: {
     name: 'Sam',
+    theme: 'sam',
     classId: 'fighter',
     subclass: 'Champion',
     species: 'Human • Folk Hero',
@@ -81,6 +83,7 @@ const CHARACTERS = {
   },
   waldor: {
     name: 'Waldor Wolfbane',
+    theme: 'waldor',
     classId: 'rogue',
     subclass: 'Soulknife',
     species: 'Variant Human • Chef',
@@ -117,8 +120,100 @@ const CHARACTERS = {
       '<b>Psi-Bolstered Knack:</b> Faal je een skill check met proficiency? Rol 1 Psionic Die en tel die erbij op (alleen verbruikt als het alsnog lukt!).'
     ]
   },
+  guy: {
+    name: 'Guy',
+    theme: 'guy',
+    classId: 'monk',
+    subclass: 'Way of the Astral Self',
+    species: 'Human • Urchin',
+    avatar: 'monk.jpg',
+    baseLevel: 3,
+    baseMaxHp: 25,
+    baseAc: 16,
+    baseSpeed: 40,
+    hitDie: 8,
+    avgHpGain: 5,
+    asiLevels: [4, 8, 12, 16, 19],
+    stats: { STR: 16, DEX: 17, CON: 16, INT: 11, WIS: 16, CHA: 11 },
+    saveProfs: ['STR', 'DEX'],
+    skillProfs: ['Acrobatics', 'Insight', 'Sleight of Hand', 'Stealth'],
+    expertise: [],
+    gold: 10,
+    consumables: [
+      { id: 'pot_heal', name: 'Potion of Healing (2d4 + 2 HP)', count: 2, max: 5, healDice: '2d4', healBonus: 2 },
+      { id: 'darts', name: 'Darts (1d4 + DEX)', count: 10, max: 10 },
+      { id: 'torches', name: 'Torches', count: 10, max: 10 },
+      { id: 'rations', name: 'Days Rations', count: 10, max: 10 }
+    ],
+    gear: [
+      'Quarterstaff (1d6 / 1d8 Versatile)',
+      '10 Darts',
+      "Explorer's Pack (backpack, bedroll, mess kit, tinderbox, waterskin, 50 ft hempen rope)",
+      'Small knife, map of home city, pet mouse, parents token & common clothes'
+    ],
+    profile: [
+      '<b>Uiterlijk:</b> 35 jaar, 1m85, 82 kg, groene ogen, lichte huid. Bij gevecht verschijnt een blauwe astrale gestalte achter hem.',
+      '<b>Personality & Ideal:</b> Stil en oplettend; gelooft dat niemand in een mal gedwongen mag worden en iedereen zijn eigen pad kiest.',
+      '<b>Bond:</b> Zijn vermiste mentor terugvinden, de waarheid achter zijn astrale kracht ontdekken en zijn metgezellen beschermen.',
+      '<b>Flaw:</b> Omdat zijn emoties jarenlang onderdrukt werden, aarzelt hij soms in sociale situaties.'
+    ],
+    notes: [
+      '<b>Arms of the Astral Self (1 Ki, Bonus Action, 10 min):</b> Vijanden binnen 10 ft maken een DEX save (Ki DC) of nemen <b>2d4 Force schade</b>. Je Unarmed Strikes krijgen <b>+5 ft bereik (10 ft)</b>, doen <b>Force schade</b> en je gebruikt <b>WIS i.p.v. STR</b> voor Strength checks & saves!',
+      '<b>Martial Arts:</b> Na een aanval met Quarterstaff of Unarmed Strike mag je 1 gratis Unarmed Strike doen als Bonus Action.',
+      '<b>Flurry of Blows (1 Ki, Bonus Action):</b> Doe 2 Unarmed Strikes na je Attack actie.',
+      '<b>Patient Defense / Step of the Wind (1 Ki, Bonus Action):</b> Dodge actie, of Disengage/Dash met dubbele sprongafstand.',
+      '<b>Deflect Missiles (Reaction):</b> Verminder ranged weapon schade met 1d10 + DEX + Monk level. Bij 0 schade kun je voor 1 Ki het projectiel teruggooien.',
+      '<b>City Secrets (Urchin):</b> Buiten gevecht reizen jij en je companions dubbel zo snel tussen twee plekken in een stad.'
+    ]
+  },
+  bard: {
+    name: 'Exaltio Felix / Dimio Infelix',
+    theme: 'bard',
+    classId: 'bard',
+    subclass: 'College of Lore',
+    species: 'Human',
+    avatar: 'bardsheet.jpg',
+    baseLevel: 3,
+    baseMaxHp: 18,
+    baseAc: 12,
+    baseSpeed: 30,
+    hitDie: 8,
+    avgHpGain: 5,
+    asiLevels: [4, 8, 12, 16, 19],
+    stats: { STR: 10, DEX: 13, CON: 11, INT: 11, WIS: 11, CHA: 17 },
+    saveProfs: ['DEX', 'CHA'],
+    skillProfs: ['Acrobatics', 'Arcana', 'Deception', 'History', 'Insight', 'Intimidation', 'Perception', 'Performance', 'Persuasion', 'Sleight of Hand', 'Stealth'],
+    expertise: ['Performance', 'Persuasion'],
+    gold: 15,
+    spells: [
+      'Cantrip: Vicious Mockery (WIS save, 1d4 psychic + Disadvantage op volgende aanval)',
+      'Cantrip: Prestidigitation / Minor Illusion',
+      'Lvl 1: Healing Word (Bonus Action, 1d4 + CHA heal op 60 ft)',
+      'Lvl 1: Dissonant Whispers (WIS save, 3d6 psychic + rent weg)',
+      'Lvl 1: Faerie Fire (Concentratie, DEX save, geeft Advantage op aanvallen)',
+      'Lvl 2: Shatter (CON save, 3d8 thunder in 10 ft radius)',
+      'Lvl 2: Hold Person (Concentratie, WIS save, Paralyzed!)'
+    ],
+    consumables: [
+      { id: 'pot_heal', name: 'Potion of Healing (2d4 + 2 HP)', count: 2, max: 5, healDice: '2d4', healBonus: 2 }
+    ],
+    gear: [
+      'Rapier (1d8 Piercing, Finesse)',
+      'Leather Armor (AC 11 + DEX)',
+      'Lute / Muziekinstrument (Spellcasting Focus)'
+    ],
+    profile: [
+      '<b>Split Personality (Exaltio ↔ Dimio):</b> Normaal speelt hij als <b>Exaltio Felix</b> (charismatisch, DEX & CHA save proficiency). Zodra iemand tijdens combat meer dan de helft van zijn Max HP verliest, slaat hij om naar <b>Dimio Infelix</b> (CHA save proficiency wisselt naar <b>CON save proficiency</b>!). Na combat keert hij terug naar Exaltio.'
+    ],
+    notes: [
+      '<b>Bardic Inspiration & Cutting Words:</b> Gebruik als Bonus Action om een bondgenoot een extra dobbelsteen te geven, of als <b>Reaction (Cutting Words)</b> om een aanval/check/damage van een vijand te verlagen!',
+      '<b>Jack of All Trades:</b> Je telt halve proficiency (+1 op lvl 3) op bij elke ability check (inclusief Initiative!) waar je nog geen proficiency in hebt.',
+      '<b>Free 1d20 Reroll:</b> Vergeet je gratis 1x 1d20 reroll tracker niet!'
+    ]
+  },
   thrain: {
     name: 'Thrain "Boulder-Breaker"',
+    theme: 'thrain',
     classId: 'barbarian',
     subclass: 'Berserker',
     species: 'Goliath',
@@ -154,20 +249,29 @@ const CHARACTERS = {
   }
 };
 
-const STATE_KEY = 'dnd5e-companion-v3';
+const STATE_KEY = 'dnd5e-companion-v4';
 let STATE = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
 if (!STATE.activeChar) STATE.activeChar = 'sam';
 if (!STATE.chars) STATE.chars = {};
-if (!STATE.playStyle) STATE.playStyle = 'digital'; // 'digital' | 'physical'
+if (!STATE.customChars) STATE.customChars = {};
+if (!STATE.playStyle) STATE.playStyle = 'digital';
 if (typeof STATE.soundOn !== 'boolean') STATE.soundOn = true;
-if (!STATE.party) STATE.party = [
-  { id: 'p1', name: 'Human Astral Self Monk', hp: 24, maxHp: 24, ac: 16, conds: [] },
-  { id: 'p2', name: 'College of Lore Bard', hp: 21, maxHp: 21, ac: 14, conds: [] }
-];
+if (!Array.isArray(STATE.party)) {
+  // Standaard alle companions al handig klaar in de party
+  STATE.party = [
+    { id: 'c_waldor', heroId: 'waldor', conds: [] },
+    { id: 'c_guy', heroId: 'guy', conds: [] },
+    { id: 'c_bard', heroId: 'bard', conds: [] }
+  ];
+}
 if (!STATE.log) STATE.log = [];
 
 let DICE_MODE = 'norm';
 const CONDITIONS = ['Prone', 'Grappled', 'Poisoned', 'Stunned', 'Concentrating', 'Inspired'];
+
+function getAllBaseChars() {
+  return { ...BUILTIN_CHARACTERS, ...(STATE.customChars || {}) };
+}
 
 function mod(score) {
   return Math.floor((score - 10) / 2);
@@ -180,28 +284,33 @@ function profBonusForLevel(lvl) {
 }
 
 // ==========================================
-// DYNAMISCHE CHARACTER BEREKENING (OP BASIS VAN LEVEL, ASI, FEATS & ITEMS)
+// DYNAMISCHE CHARACTER BEREKENING (VOOR ELKE HERO OF COMPANION)
 // ==========================================
-function getCharData() {
-  const id = STATE.activeChar;
-  const base = CHARACTERS[id];
+function getCharData(targetId = STATE.activeChar) {
+  const allBases = getAllBaseChars();
+  const id = allBases[targetId] ? targetId : 'sam';
+  const base = allBases[id];
+
   if (!STATE.chars[id]) {
     const consState = {};
     (base.consumables || []).forEach(c => consState[c.id] = c.count);
     STATE.chars[id] = {
       level: base.baseLevel,
-      levelHistory: [], // [{ level, hpGain, choiceType, statUps, feat, style }]
+      levelHistory: [],
       hp: base.baseMaxHp,
       tempHp: 0,
       hitDice: base.baseLevel,
       deathSucc: 0,
       deathFail: 0,
       inspired: false,
+      concentrating: false,
+      persona: 'exaltio', // 'exaltio' | 'dimio' voor de Bard
       turnUsed: { action: false, bonus: false, reaction: false },
-      toggles: { sneakAttack: true, rageActive: false, gwmPower: false },
+      toggles: { sneakAttack: true, rageActive: false, gwmPower: false, astralArms: false },
       weaponBonus: 0,
       armorBonus: 0,
       res: {},
+      spells: [...(base.spells || [])],
       gold: base.gold ?? 10,
       cons: consState,
       gear: [...(base.gear || [])]
@@ -210,10 +319,11 @@ function getCharData() {
   const dyn = STATE.chars[id];
   if (!dyn.level) dyn.level = base.baseLevel;
   if (!Array.isArray(dyn.levelHistory)) dyn.levelHistory = [];
-  if (!dyn.toggles) dyn.toggles = { sneakAttack: true, rageActive: false, gwmPower: false };
+  if (!dyn.toggles) dyn.toggles = { sneakAttack: true, rageActive: false, gwmPower: false, astralArms: false };
   if (!dyn.turnUsed) dyn.turnUsed = { action: false, bonus: false, reaction: false };
+  if (!Array.isArray(dyn.spells)) dyn.spells = [...(base.spells || [])];
 
-  // Stats berekenen inclusief alle level-up ASI's & Feats
+  // Stats berekenen inclusief ASI's & Feats
   const stats = { ...base.stats };
   const feats = [...(base.initialFeats || [])];
   const extraStyles = [];
@@ -245,24 +355,43 @@ function getCharData() {
   if (dyn.hp > maxHp) dyn.hp = maxHp;
 
   // AC berekenen
-  let ac = base.baseAc + (Number(dyn.armorBonus) || 0);
+  const aBonus = Number(dyn.armorBonus) || 0;
+  let ac = base.baseAc + aBonus;
   if (base.classId === 'rogue') {
-    ac = 12 + mod(stats.DEX) + (Number(dyn.armorBonus) || 0);
+    ac = 12 + mod(stats.DEX) + aBonus;
+  } else if (base.classId === 'monk') {
+    ac = 10 + mod(stats.DEX) + mod(stats.WIS) + aBonus;
   } else if (base.classId === 'barbarian') {
-    ac = 10 + mod(stats.DEX) + mod(stats.CON) + (Number(dyn.armorBonus) || 0);
+    ac = 10 + mod(stats.DEX) + mod(stats.CON) + aBonus;
+  } else if (base.classId === 'bard') {
+    ac = 11 + mod(stats.DEX) + aBonus;
   }
   if (extraStyles.includes('Defense (+1 AC)')) ac += 1;
 
   // Speed berekenen
   let speedNum = base.baseSpeed;
-  if (base.classId === 'barbarian' && level >= 5) speedNum += 10;
+  if (base.classId === 'monk') {
+    const monkSpeedBonus = level >= 18 ? 30 : (level >= 14 ? 25 : (level >= 10 ? 20 : (level >= 6 ? 15 : 10)));
+    speedNum = 30 + monkSpeedBonus;
+  } else if (base.classId === 'barbarian' && level >= 5) {
+    speedNum += 10;
+  }
   if (feats.includes('mobile')) speedNum += 10;
 
   // Initiative berekenen
   let init = mod(stats.DEX);
   if (feats.includes('alert')) init += 5;
   if (base.classId === 'fighter' && base.subclass === 'Champion' && level >= 7) {
-    init += Math.ceil(prof / 2); // Remarkable Athlete
+    init += Math.ceil(prof / 2);
+  }
+  if (base.classId === 'bard') {
+    init += Math.floor(prof / 2); // Jack of All Trades
+  }
+
+  // Saving Throw Proficiencies (incl. Dimio Split Personality voor de Bard!)
+  let saveProfs = [...(base.saveProfs || [])];
+  if (base.classId === 'bard') {
+    saveProfs = dyn.persona === 'dimio' ? ['DEX', 'CON'] : ['DEX', 'CHA'];
   }
 
   // Crit range
@@ -271,7 +400,7 @@ function getCharData() {
     critRange = level >= 15 ? 18 : 19;
   }
 
-  // Dynamische Resources op basis van klasse & level
+  // Dynamische Resources & Spell Slots
   const resources = [];
   if (base.classId === 'fighter') {
     resources.push({ id: 'second_wind', name: `Second Wind (Bonus Action: 1d10 + ${level} HP)`, max: 1, reset: 'short' });
@@ -282,11 +411,35 @@ function getCharData() {
   } else if (base.classId === 'rogue') {
     const psiDie = level >= 17 ? 'd12' : (level >= 11 ? 'd10' : (level >= 5 ? 'd8' : 'd6'));
     resources.push({ id: 'psi_dice', name: `Psionic Energy Dice (${psiDie})`, max: prof * 2, reset: 'long' });
+  } else if (base.classId === 'monk') {
+    const kiDc = 8 + prof + mod(stats.WIS);
+    resources.push({ id: 'ki_points', name: `Ki Points (Save DC ${kiDc})`, max: level, reset: 'short' });
   } else if (base.classId === 'barbarian') {
-    const rages = level >= 20 ? 99 : (level >= 17 ? 6 : (level >= 12 ? 5 : (level >= 6 ? 4 : 3)));
+    const rages = level >= 20 ? 10 : (level >= 17 ? 6 : (level >= 12 ? 5 : (level >= 6 ? 4 : 3)));
     const rageDmg = level >= 16 ? 4 : (level >= 9 ? 3 : 2);
-    resources.push({ id: 'rage', name: `Rage (Bonus Action • +${rageDmg} dmg • halve fysieke schade)`, max: rages === 99 ? 10 : rages, reset: 'long' });
+    resources.push({ id: 'rage', name: `Rage (Bonus Action • +${rageDmg} dmg • halve fysieke schade)`, max: rages, reset: 'long' });
     resources.push({ id: 'stones_endurance', name: `Stone's Endurance (Reaction: 1d12 + ${conMod} schade reductie)`, max: 1, reset: 'short' });
+  } else if (base.classId === 'bard') {
+    const inspDie = level >= 15 ? 'd12' : (level >= 10 ? 'd10' : (level >= 5 ? 'd8' : 'd6'));
+    const inspMax = Math.max(1, mod(stats.CHA));
+    resources.push({
+      id: 'bardic_insp',
+      name: `Bardic Inspiration / Cutting Words (${inspDie})`,
+      max: inspMax,
+      reset: level >= 5 ? 'short' : 'long'
+    });
+    resources.push({ id: 'free_reroll', name: 'Free 1d20 Reroll (Special)', max: 1, reset: 'long' });
+    // Bard Spell Slots schaling
+    const lvl1Slots = level >= 3 ? 4 : (level === 2 ? 3 : 2);
+    const lvl2Slots = level >= 4 ? 3 : (level === 3 ? 2 : 0);
+    const lvl3Slots = level >= 6 ? 3 : (level === 5 ? 2 : 0);
+    const lvl4Slots = level >= 9 ? 3 : (level === 8 ? 2 : (level === 7 ? 1 : 0));
+    const lvl5Slots = level >= 10 ? 2 : (level === 9 ? 1 : 0);
+    if (lvl1Slots) resources.push({ id: 'spell_1', name: 'Spell Slots – Level 1', max: lvl1Slots, reset: 'long' });
+    if (lvl2Slots) resources.push({ id: 'spell_2', name: 'Spell Slots – Level 2', max: lvl2Slots, reset: 'long' });
+    if (lvl3Slots) resources.push({ id: 'spell_3', name: 'Spell Slots – Level 3', max: lvl3Slots, reset: 'long' });
+    if (lvl4Slots) resources.push({ id: 'spell_4', name: 'Spell Slots – Level 4', max: lvl4Slots, reset: 'long' });
+    if (lvl5Slots) resources.push({ id: 'spell_5', name: 'Spell Slots – Level 5', max: lvl5Slots, reset: 'long' });
   }
 
   if (feats.includes('lucky')) {
@@ -299,7 +452,7 @@ function getCharData() {
     }
   });
 
-  // Dynamische Aanvallen & Acties op basis van level, stats & magic bonus
+  // Dynamische Aanvallen & Acties
   const wBonus = Number(dyn.weaponBonus) || 0;
   const actions = [];
 
@@ -364,6 +517,76 @@ function getCharData() {
       dmgBonus: 0,
       note: `Level ${level} Rogue • 1x/beurt bij Advantage of bondgenoot binnen 5 ft`
     });
+  } else if (base.classId === 'monk') {
+    const dexMod = mod(stats.DEX);
+    const wisMod = mod(stats.WIS);
+    const maDie = level >= 17 ? '1d10' : (level >= 11 ? '1d8' : (level >= 5 ? '1d6' : '1d4'));
+    const staffDie = level >= 11 ? '1d8' : '1d6';
+    const atkCount = level >= 5 ? 2 : 1;
+    const astralOn = Boolean(dyn.toggles.astralArms);
+    const kiDc = 8 + prof + wisMod;
+
+    actions.push({
+      name: `Quarterstaff${wBonus ? ` +${wBonus}` : ''}${atkCount > 1 ? ' (2x Extra Attack)' : ''}`,
+      atkBonus: dexMod + prof + wBonus,
+      dmgDice: staffDie,
+      dmgBonus: dexMod + wBonus,
+      critRange,
+      note: `Bludgeoning (1-hand) • 1d8 two-handed • schaalt met Martial Arts`
+    });
+    actions.push({
+      name: astralOn ? `Astral Unarmed Strike (10 ft • Force)` : `Unarmed Strike / Bonus Attack`,
+      atkBonus: dexMod + prof + wBonus,
+      dmgDice: maDie,
+      dmgBonus: dexMod + wBonus,
+      critRange,
+      note: astralOn
+        ? `Force schade • 10 ft reach • Martial Arts die (${maDie})`
+        : `Bludgeoning • Bonus Action na aanval, of 2x via Flurry of Blows (1 Ki)`
+    });
+    actions.push({
+      name: `Summon Arms of the Astral Self (1 Ki • DC ${kiDc})`,
+      dmgDice: '2d4',
+      dmgBonus: 0,
+      note: `Bonus Action • Vijanden binnen 10 ft maken DEX save (DC ${kiDc}) of nemen 2d4 Force damage`
+    });
+    actions.push({
+      name: `Deflect Missiles (Reaction Reductie)`,
+      healDice: '1d10',
+      healBonus: dexMod + level,
+      note: `Verminder ranged weapon damage met 1d10 + ${dexMod} DEX + ${level} Monk level`
+    });
+  } else if (base.classId === 'bard') {
+    const dexMod = mod(stats.DEX);
+    const chaMod = mod(stats.CHA);
+    const inspDie = level >= 15 ? '1d12' : (level >= 10 ? '1d10' : (level >= 5 ? '1d8' : '1d6'));
+    const spellDc = 8 + prof + chaMod;
+    actions.push({
+      name: `Rapier${wBonus ? ` +${wBonus}` : ''}`,
+      atkBonus: dexMod + prof + wBonus,
+      dmgDice: '1d8',
+      dmgBonus: dexMod + wBonus,
+      critRange,
+      note: `Piercing • Finesse`
+    });
+    actions.push({
+      name: `Vicious Mockery (Cantrip • WIS Save DC ${spellDc})`,
+      dmgDice: `${level >= 17 ? 4 : (level >= 11 ? 3 : (level >= 5 ? 2 : 1))}d4`,
+      dmgBonus: 0,
+      note: `Psychic • Doelwit heeft Disadvantage op zijn volgende aanval`
+    });
+    actions.push({
+      name: `Bardic Inspiration / Cutting Words (${inspDie})`,
+      dmgDice: inspDie,
+      dmgBonus: 0,
+      note: `Bonus Action buff voor bondgenoot, of Reaction penalty (Cutting Words) voor vijand`
+    });
+    actions.push({
+      name: `Healing Word (Lvl 1 Spell • Bonus Action)`,
+      healDice: '1d4',
+      healBonus: chaMod,
+      note: `60 ft bereik • Kost 1 Level 1+ Spell Slot`
+    });
   } else if (base.classId === 'barbarian') {
     const strMod = mod(stats.STR);
     const rageDmg = level >= 16 ? 4 : (level >= 9 ? 3 : 2);
@@ -391,13 +614,24 @@ function getCharData() {
         note: 'Bonus Action aanval tijdens Frenzy Rage'
       });
     }
+  } else {
+    // Generieke fallback voor zelfgemaakte karakters
+    const bestMod = Math.max(mod(stats.STR), mod(stats.DEX));
+    actions.push({
+      name: `Standaard Wapen Aanval${wBonus ? ` +${wBonus}` : ''}`,
+      atkBonus: bestMod + prof + wBonus,
+      dmgDice: '1d8',
+      dmgBonus: bestMod + wBonus,
+      critRange,
+      note: 'Basis aanval met hoogste fysieke modifier'
+    });
   }
 
   // Extra class features op basis van huidig level
   const autoFeatures = [];
   if (base.classId === 'fighter') {
     if (level >= 5) autoFeatures.push('<b>Extra Attack (Lvl 5+):</b> Je valt 2x aan (3x op lvl 11, 4x op lvl 20) telkens als je de Attack actie kiest.');
-    if (level >= 7) autoFeatures.push(`<b>Remarkable Athlete (Lvl 7+):</b> +${Math.ceil(prof / 2)} (halve proficiency) op STR/DEX/CON checks zonder proficiency en op Initiative.`);
+    if (level >= 7) autoFeatures.push(`<b>Remarkable Athlete (Lvl 7+):</b> +${Math.ceil(prof / 2)} op STR/DEX/CON checks zonder proficiency en op Initiative.`);
     if (level >= 9) autoFeatures.push('<b>Indomitable (Lvl 9+):</b> Herrol een mislukte Saving Throw.');
     if (extraStyles.length) autoFeatures.push(`<b>Extra Fighting Style:</b> ${extraStyles.join(', ')}.`);
   } else if (base.classId === 'rogue') {
@@ -405,24 +639,38 @@ function getCharData() {
     autoFeatures.push(`<b>Sneak Attack (Lvl ${level}):</b> ${Math.ceil(level / 2)}d6 extra schade per beurt.`);
     autoFeatures.push(`<b>Psionic Energy Dice (Lvl ${level}):</b> ${prof * 2}x ${psiDie} per Long Rest.`);
     if (level >= 5) autoFeatures.push('<b>Uncanny Dodge (Lvl 5+):</b> Gebruik je Reaction om schade van een zichtbare aanvaller te halveren.');
-    if (level >= 7) autoFeatures.push('<b>Evasion (Lvl 7+):</b> Bij DEX saves voor halve schade neem je 0 schade bij succes en slechts halve schade bij falen.');
-    if (level >= 9) autoFeatures.push('<b>Soul Blades (Lvl 9+):</b> <i>Homing Strikes</i> (rol 1 Psi Die om een misser alsnog te raken) & <i>Psychic Teleportation</i> (teleporteer als Bonus Action).');
+    if (level >= 7) autoFeatures.push('<b>Evasion (Lvl 7+):</b> Bij DEX saves voor halve schade neem je 0 schade bij succes en halve schade bij falen.');
+    if (level >= 9) autoFeatures.push('<b>Soul Blades (Lvl 9+):</b> <i>Homing Strikes</i> & <i>Psychic Teleportation</i>.');
+  } else if (base.classId === 'monk') {
+    const maDie = level >= 17 ? '1d10' : (level >= 11 ? '1d8' : (level >= 5 ? '1d6' : '1d4'));
+    autoFeatures.push(`<b>Martial Arts & Ki (Lvl ${level}):</b> Ongewapende schade is <b>${maDie}</b>, je hebt <b>${level} Ki Points</b> en <b>${speedNum} ft</b> bewegingssnelheid.`);
+    if (level >= 4) autoFeatures.push('<b>Slow Fall (Lvl 4+):</b> Gebruik je Reaction om valschade te verminderen met ' + (level * 5) + ' HP.');
+    if (level >= 5) autoFeatures.push('<b>Extra Attack & Stunning Strike (Lvl 5+):</b> 2 aanvallen per Attack actie + geef 1 Ki uit bij een hit voor een CON save tegen Stunned!');
+    if (level >= 6) autoFeatures.push('<b>Visage of the Astral Self (Lvl 6+):</b> 1 Ki voor Astral Sight (120 ft darkvision door magische duisternis), Wisdom of Spirit (Advantage Insight/Intimidation) & Word of Spirit.');
+    if (level >= 7) autoFeatures.push('<b>Evasion & Stillness of Mind (Lvl 7+):</b> Geen schade bij geslaagde DEX saves + beëindig Charmed/Frightened als Action.');
+  } else if (base.classId === 'bard') {
+    const inspDie = level >= 15 ? 'd12' : (level >= 10 ? 'd10' : (level >= 5 ? 'd8' : 'd6'));
+    autoFeatures.push(`<b>Bardic Inspiration (Lvl ${level}):</b> Dobbelsteen is <b>${inspDie}</b> (${level >= 5 ? 'herstelt bij Short én Long Rest!' : 'herstelt bij Long Rest'}).`);
+    if (level >= 6) autoFeatures.push('<b>Additional Magical Secrets (Lvl 6+):</b> Leer 2 extra spreuken van elke klasse naar keuze!');
   } else if (base.classId === 'barbarian') {
     if (level >= 5) autoFeatures.push('<b>Extra Attack & Fast Movement (Lvl 5+):</b> 2 aanvallen per Attack actie en +10 ft bewegingssnelheid.');
-    if (level >= 6) autoFeatures.push('<b>Mindless Rage (Lvl 6+):</b> Je kunt niet Charmed of Frightened worden tijdens je Rage.');
+    if (level >= 6) autoFeatures.push('<b>Mindless Rage (Lvl 6+):</b> Immuun voor Charmed en Frightened tijdens Rage.');
     if (level >= 7) autoFeatures.push('<b>Feral Instinct (Lvl 7+):</b> Advantage op Initiative rolls.');
   }
+
   feats.forEach(fid => {
     const fObj = FEAT_CATALOG.find(x => x.id === fid);
     if (fObj) autoFeatures.push(`<b>Feat – ${fObj.name}:</b> ${fObj.desc}`);
   });
 
   return {
-    base, dyn,
+    id, base, dyn,
     computed: {
       level, stats, prof, maxHp, ac, init, speed: `${speedNum} ft`,
-      hitDie: `d${base.hitDie}`, maxHitDice: level, critRange,
-      resources, actions, feats, autoFeatures
+      hitDie: `d${base.hitDie}`, maxHitDice: level, critRange, saveProfs,
+      resources, actions, feats, autoFeatures,
+      spellSaveDc: 8 + prof + mod(stats.CHA),
+      spellAtkBonus: prof + mod(stats.CHA)
     }
   };
 }
@@ -440,7 +688,7 @@ function showToast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 
-// Subtiel WebAudio dobbelsteen-geluid (geen externe bestanden nodig)
+// WebAudio dobbelsteen-geluid
 function playDiceSound(isCrit = false) {
   if (!STATE.soundOn) return;
   try {
@@ -483,7 +731,7 @@ function switchTab(target) {
 }
 TABS.forEach(t => document.getElementById(`tab-${t}`).onclick = () => switchTab(t));
 
-// Playstyle Toggle (Digitaal vs Fysieke Dice)
+// Playstyle Toggle
 function updatePlayStyleButtons() {
   const isPhys = STATE.playStyle === 'physical';
   document.getElementById('btnPlayDigital').classList.toggle('active', !isPhys);
@@ -501,13 +749,17 @@ document.getElementById('btnPlayPhysical').onclick = () => {
   saveState();
   updatePlayStyleButtons();
   renderCharacter();
-  showToast('🎲 Fysieke Dice-modus actief (formules & tafelhulp)');
+  showToast('🎲 Fysieke Dice-modus actief');
 };
 
 // Character dropdown + avatar fallback
 const charSelect = document.getElementById('charSelect');
-charSelect.innerHTML = Object.entries(CHARACTERS).map(([k, c]) => `<option value="${k}">${c.name}</option>`).join('');
-charSelect.value = STATE.activeChar;
+function rebuildCharDropdown() {
+  const all = getAllBaseChars();
+  charSelect.innerHTML = Object.entries(all).map(([k, c]) => `<option value="${k}">${c.name}</option>`).join('');
+  if (!all[STATE.activeChar]) STATE.activeChar = 'sam';
+  charSelect.value = STATE.activeChar;
+}
 charSelect.onchange = () => {
   STATE.activeChar = charSelect.value;
   saveState();
@@ -520,13 +772,31 @@ avatarEl.onerror = () => {
   else avatarEl.src = 'icon.svg';
 };
 
-// Heroic Inspiration & Turn Economy
+// Heroic Inspiration, Bard Split-Personality & Turn Economy
 document.getElementById('btnInspire').onclick = () => {
   const { dyn } = getCharData();
   dyn.inspired = !dyn.inspired;
   saveState();
   renderCharacter();
   showToast(dyn.inspired ? '✦ Heroic Inspiration actief!' : 'Heroic Inspiration verbruikt');
+};
+
+document.getElementById('btnPersona').onclick = () => {
+  const { dyn } = getCharData();
+  dyn.persona = dyn.persona === 'dimio' ? 'exaltio' : 'dimio';
+  saveState();
+  renderCharacter();
+  showToast(dyn.persona === 'dimio'
+    ? '🌑 Dimio Infelix actief! (CON Save proficiency geactiveerd)'
+    : '🎭 Exaltio Felix actief! (CHA Save proficiency geactiveerd)');
+};
+
+document.getElementById('btnConcentrate').onclick = () => {
+  const { dyn } = getCharData();
+  dyn.concentrating = !dyn.concentrating;
+  saveState();
+  renderCharacter();
+  showToast(dyn.concentrating ? '🔮 Concentratie actief op spreuk' : 'Concentratie gestopt');
 };
 
 document.querySelectorAll('[data-turn]').forEach(btn => {
@@ -551,22 +821,39 @@ document.getElementById('btnResetTurn').onclick = () => {
 // RENDER CHARACTER SHEET
 // ==========================================
 function renderCharacter() {
+  rebuildCharDropdown();
   const { base, dyn, computed } = getCharData();
-  document.body.className = `theme-${STATE.activeChar}`;
+
+  // Thema bepalen (incl. Dimio voor Bard)
+  let themeClass = `theme-${base.theme || 'sam'}`;
+  if (base.classId === 'bard' && dyn.persona === 'dimio') themeClass = 'theme-bard-dimio';
+  document.body.className = themeClass;
   updatePlayStyleButtons();
 
-  document.getElementById('charTitle').textContent = base.name;
+  // Titel & Bard Split-Personality knop
+  const personaBtn = document.getElementById('btnPersona');
+  if (base.classId === 'bard') {
+    personaBtn.style.display = 'inline-flex';
+    const isDimio = dyn.persona === 'dimio';
+    personaBtn.textContent = isDimio ? '🌑 Dimio Infelix' : '🎭 Exaltio Felix';
+    personaBtn.classList.toggle('dimio', isDimio);
+    document.getElementById('charTitle').textContent = isDimio ? 'Dimio Infelix' : 'Exaltio Felix';
+  } else {
+    personaBtn.style.display = 'none';
+    document.getElementById('charTitle').textContent = base.name;
+  }
+
   document.getElementById('charSub').textContent = `Level ${computed.level} ${base.species} (${base.subclass} ${base.classId[0].toUpperCase() + base.classId.slice(1)})`;
   avatarEl.src = base.avatar || 'icon.svg';
 
-  const inspBtn = document.getElementById('btnInspire');
-  inspBtn.classList.toggle('active', Boolean(dyn.inspired));
+  document.getElementById('btnInspire').classList.toggle('active', Boolean(dyn.inspired));
+  document.getElementById('btnConcentrate').classList.toggle('conc-on', Boolean(dyn.concentrating));
 
   document.querySelectorAll('[data-turn]').forEach(btn => {
     btn.classList.toggle('used', Boolean(dyn.turnUsed[btn.dataset.turn]));
   });
 
-  document.getElementById('btnLevelDown').style.display = dyn.levelHistory.length > 0 ? 'inline-block' : 'none';
+  document.getElementById('btnLevelDown').style.display = dyn.levelHistory.length > 0 ? 'inline-flex' : 'none';
   document.getElementById('btnLevelUp').disabled = computed.level >= 20;
 
   document.getElementById('curHp').textContent = dyn.hp;
@@ -612,13 +899,16 @@ function renderCharacter() {
   const featNames = computed.feats.map(fid => FEAT_CATALOG.find(x => x.id === fid)?.name || fid);
   document.getElementById('featsSummaryTxt').textContent = featNames.length ? `Feats: ${featNames.join(', ')}` : '';
 
-  // Abilities
+  // Abilities (Monk met actieve Astral Arms gebruikt WIS voor STR checks!)
   const isPhys = STATE.playStyle === 'physical';
+  const astralStrSwap = base.classId === 'monk' && Boolean(dyn.toggles.astralArms);
   const abGrid = document.getElementById('abilityGrid');
   abGrid.innerHTML = Object.entries(computed.stats).map(([ab, sc]) => {
-    const m = mod(sc);
-    return `<div class="ab-box" data-ab="${ab}" data-mod="${m}">
-      <div class="ab-name">${ab}</div>
+    const effectiveScore = (ab === 'STR' && astralStrSwap) ? computed.stats.WIS : sc;
+    const m = mod(effectiveScore);
+    const tag = (ab === 'STR' && astralStrSwap) ? ' (WIS)' : '';
+    return `<div class="ab-box" data-ab="${ab}${tag}" data-mod="${m}">
+      <div class="ab-name">${ab}${tag}</div>
       <div class="ab-mod">${fmtMod(m)}</div>
       <div class="ab-score">${sc}${isPhys ? ` • d20${fmtMod(m)}` : ''}</div>
     </div>`;
@@ -632,8 +922,9 @@ function renderCharacter() {
   // Saving Throws & 18 Skills
   const savesGrid = document.getElementById('savesGrid');
   savesGrid.innerHTML = Object.entries(computed.stats).map(([ab, sc]) => {
-    const isProf = (base.saveProfs || []).includes(ab);
-    const bonus = mod(sc) + (isProf ? computed.prof : 0);
+    const isProf = computed.saveProfs.includes(ab);
+    const effectiveScore = (ab === 'STR' && astralStrSwap) ? computed.stats.WIS : sc;
+    const bonus = mod(effectiveScore) + (isProf ? computed.prof : 0);
     return `<button class="skill-btn ${isProf ? 'prof' : ''}" data-slabel="${ab} Save" data-sbonus="${bonus}">
       <span>${isProf ? '★ ' : ''}${ab} Save</span><b>${fmtMod(bonus)}</b>
     </button>`;
@@ -642,14 +933,16 @@ function renderCharacter() {
   const remarkableHalf = (base.classId === 'fighter' && base.subclass === 'Champion' && computed.level >= 7)
     ? Math.ceil(computed.prof / 2)
     : 0;
+  const jackHalf = (base.classId === 'bard') ? Math.floor(computed.prof / 2) : 0;
 
   const skillsGrid = document.getElementById('skillsGrid');
   skillsGrid.innerHTML = ALL_SKILLS.map(sk => {
     const isProf = (base.skillProfs || []).includes(sk.name);
     const isExp = (base.expertise || []).includes(sk.name);
     const isPhysSkill = ['STR', 'DEX', 'CON'].includes(sk.ab);
-    const halfBonus = (!isProf && !isExp && isPhysSkill) ? remarkableHalf : 0;
-    const bonus = mod(computed.stats[sk.ab]) + (isExp ? computed.prof * 2 : (isProf ? computed.prof : halfBonus));
+    const halfBonus = (!isProf && !isExp) ? (base.classId === 'bard' ? jackHalf : (isPhysSkill ? remarkableHalf : 0)) : 0;
+    const effectiveScore = (sk.ab === 'STR' && astralStrSwap) ? computed.stats.WIS : computed.stats[sk.ab];
+    const bonus = mod(effectiveScore) + (isExp ? computed.prof * 2 : (isProf ? computed.prof : halfBonus));
     return `<button class="skill-btn ${isProf ? 'prof' : ''}" data-slabel="${sk.name} (${sk.ab})" data-sbonus="${bonus}">
       <span>${isProf ? '★ ' : ''}${sk.name} <span class="muted">(${sk.ab})</span></span><b>${fmtMod(bonus)}</b>
     </button>`;
@@ -682,11 +975,37 @@ function renderCharacter() {
     };
   });
 
-  // Combat Toggles (bv. Sneak Attack voor Waldor, Rage voor Thrain, GWM)
+  // Spellbook (voor Bard & eventuele custom spellcasters)
+  const spellPanel = document.getElementById('spellbookPanel');
+  if (base.classId === 'bard' || (dyn.spells && dyn.spells.length > 0)) {
+    spellPanel.style.display = 'block';
+    document.getElementById('spellStatsTxt').textContent = `Spell Save DC ${computed.spellSaveDc} • Spell Attack ${fmtMod(computed.spellAtkBonus)}`;
+    const spellList = document.getElementById('spellList');
+    spellList.innerHTML = dyn.spells.map((sp, idx) => `
+      <div class="gear-item">
+        <span>${sp}</span>
+        <button style="padding:3px 8px;font-size:11px;color:#9ab0c7" data-spdel="${idx}">✕</button>
+      </div>
+    `).join('');
+    spellList.querySelectorAll('[data-spdel]').forEach(btn => {
+      btn.onclick = () => {
+        dyn.spells.splice(parseInt(btn.dataset.spdel, 10), 1);
+        saveState();
+        renderCharacter();
+      };
+    });
+  } else {
+    spellPanel.style.display = 'none';
+  }
+
+  // Combat Toggles
   const togglesWrap = document.getElementById('actionTogglesWrap');
   const toggleBtns = [];
   if (base.classId === 'rogue') {
     toggleBtns.push(`<button class="toggle-pill ${dyn.toggles.sneakAttack ? 'on' : ''}" data-tog="sneakAttack">🗡️ +${Math.ceil(computed.level / 2)}d6 Sneak Attack</button>`);
+  }
+  if (base.classId === 'monk') {
+    toggleBtns.push(`<button class="toggle-pill ${dyn.toggles.astralArms ? 'on' : ''}" data-tog="astralArms">👻 Arms of the Astral Self (10 ft • WIS)</button>`);
   }
   if (base.classId === 'barbarian') {
     toggleBtns.push(`<button class="toggle-pill ${dyn.toggles.rageActive ? 'on' : ''}" data-tog="rageActive">🔥 Rage Modus</button>`);
@@ -714,7 +1033,7 @@ function renderCharacter() {
       badge = `Hit ${fmtMod(a.atkBonus)} • ${dmgStr}`;
       physHint = `🎲 Rol d20 ${fmtMod(a.atkBonus)}  |  Schade: ${dmgStr}`;
     } else if (a.healDice) {
-      badge = `Heal ${a.healDice}${fmtMod(a.healBonus)}`;
+      badge = `${a.healDice}${fmtMod(a.healBonus)}`;
       physHint = `🎲 Rol ${a.healDice}${fmtMod(a.healBonus)}`;
     } else if (typeof a.skillBonus === 'number') {
       badge = `Check ${fmtMod(a.skillBonus)}`;
@@ -744,15 +1063,28 @@ function renderCharacter() {
     };
   });
 
-  // Inventory & Gold
+  // Inventory & Party
   renderInventory();
+  renderParty();
 
   // Roleplay & Notes
   document.getElementById('charProfileBox').innerHTML = `<div class="label" style="margin-bottom:8px">${base.name} – Persoonlijkheid &amp; Roleplay</div>` +
     (base.profile || []).map(n => `<div class="rule-item">${n}</div>`).join('');
   document.getElementById('charNotesBox').innerHTML = `<div class="label" style="margin-bottom:8px">${base.name} – Class Features, Level-Ups &amp; Proficiencies</div>` +
-    [...computed.autoFeatures, ...base.notes].map(n => `<div class="rule-item">${n}</div>`).join('');
+    [...computed.autoFeatures, ...(base.notes || [])].map(n => `<div class="rule-item">${n}</div>`).join('');
 }
+
+document.getElementById('btnAddSpell').onclick = () => {
+  const inp = document.getElementById('newSpellInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  const { dyn } = getCharData();
+  dyn.spells.push(val);
+  inp.value = '';
+  saveState();
+  renderCharacter();
+  showToast('Spreuk toegevoegd aan spellbook');
+};
 
 // ==========================================
 // LEVEL-UP WIZARD (LVL 1 T/M 20)
@@ -781,7 +1113,6 @@ function openLevelUpWizard() {
   const conMod = mod(computed.stats.CON);
   const fixedGain = Math.max(1, base.avgHpGain + conMod);
 
-  // Wat speelt er vrij op dit level?
   const unlocks = [];
   if (profChanged) unlocks.push(`Proficiency Bonus stijgt van <b>+${computed.prof}</b> naar <b>+${nextProf}</b>`);
   if (base.classId === 'fighter') {
@@ -795,7 +1126,16 @@ function openLevelUpWizard() {
     if (nextLvl === 5) unlocks.push('<b>Uncanny Dodge</b> & Psionic Energy Dice worden <b>d8</b>');
     if (nextLvl === 7) unlocks.push('<b>Evasion</b> (0 schade bij geslaagde DEX save)');
     if (nextLvl === 9) unlocks.push('<b>Soul Blades:</b> Homing Strikes & Psychic Teleportation');
-    if (nextLvl === 11) unlocks.push('<b>Reliable Talent</b> & Psionic Energy Dice worden <b>d10</b>');
+  } else if (base.classId === 'monk') {
+    unlocks.push(`<b>Ki Points</b> stijgt naar <b>${nextLvl}</b>`);
+    if (nextLvl === 4) unlocks.push('<b>Slow Fall:</b> Verminder valschade met 20 HP als Reaction');
+    if (nextLvl === 5) unlocks.push('<b>Extra Attack</b>, <b>Stunning Strike (1 Ki)</b> & Martial Arts Die wordt <b>1d6</b>!');
+    if (nextLvl === 6) unlocks.push('<b>Visage of the Astral Self</b> & +15 ft Unarmored Movement');
+    if (nextLvl === 7) unlocks.push('<b>Evasion</b> & <b>Stillness of Mind</b>');
+  } else if (base.classId === 'bard') {
+    if (nextLvl === 4) unlocks.push('<b>+1 Level 2 Spell Slot</b> & nieuw Cantrip');
+    if (nextLvl === 5) unlocks.push('<b>Font of Inspiration</b> (Bardic Inspiration herstelt bij Short Rest!), <b>d8</b> Inspiration & <b>Level 3 Spell Slots</b>!');
+    if (nextLvl === 6) unlocks.push('<b>Additional Magical Secrets:</b> Kies 2 extra spreuken uit elke spell list!');
   } else if (base.classId === 'barbarian') {
     if (nextLvl === 5) unlocks.push('<b>Extra Attack</b> & <b>Fast Movement (+10 ft)</b>');
     if (nextLvl === 6) unlocks.push('<b>Mindless Rage</b> & +1 Rage per dag');
@@ -803,14 +1143,16 @@ function openLevelUpWizard() {
     if (nextLvl === 9) unlocks.push('<b>Brutal Critical</b> & Rage damage wordt <b>+3</b>');
   }
 
+  let defaultStat = 'STR';
+  if (base.classId === 'rogue' || base.classId === 'monk') defaultStat = 'DEX';
+  if (base.classId === 'bard') defaultStat = 'CHA';
+
   let wizardState = {
     hpMode: 'fixed',
     rolledRaw: null,
-    asiMode: 'plus2', // 'plus2' | 'plus1_1' | 'feat'
-    stat1: base.classId === 'rogue' ? 'DEX' : 'STR',
-    stat2: 'CON',
-    feat: 'alert',
-    style: 'Defense (+1 AC)'
+    asiMode: 'plus2',
+    stat1: defaultStat,
+    stat2: base.classId === 'monk' ? 'WIS' : 'CON'
   };
 
   const statOpts = Object.entries(computed.stats)
@@ -918,7 +1260,7 @@ function openLevelUpWizard() {
   if (isAsiLevel) {
     document.getElementById('selStatPrimary').value = wizardState.stat1;
     document.getElementById('selStatA').value = wizardState.stat1;
-    document.getElementById('selStatB').value = 'CON';
+    document.getElementById('selStatB').value = wizardState.stat2;
 
     const setAsiMode = (m) => {
       wizardState.asiMode = m;
@@ -978,6 +1320,98 @@ function openLevelUpWizard() {
 }
 
 // ==========================================
+// NIEUW PERSONAGE AANMAKEN (HERO / COMPANION)
+// ==========================================
+document.getElementById('btnNewChar').onclick = () => {
+  document.getElementById('newCharContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h2>+ Nieuwe Hero / Companion</h2>
+      <button id="btnCloseNewChar" style="padding:5px 10px">✕</button>
+    </div>
+    <div style="display:grid;gap:8px">
+      <input id="ncName" type="text" placeholder="Naam (bv. Lyra Moonwhisper)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <select id="ncClass">
+          <option value="fighter">Fighter (d10)</option>
+          <option value="rogue">Rogue (d8)</option>
+          <option value="monk">Monk (d8)</option>
+          <option value="bard">Bard (d8)</option>
+          <option value="barbarian">Barbarian (d12)</option>
+          <option value="custom">Overige Klasse (d8)</option>
+        </select>
+        <input id="ncSpecies" type="text" placeholder="Ras & Subklasse (bv. Elf Ranger)">
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <label class="small">Level<input id="ncLvl" type="number" value="3" min="1" max="20" style="width:100%;margin-top:3px"></label>
+        <label class="small">Max HP<input id="ncHp" type="number" value="24" style="width:100%;margin-top:3px"></label>
+        <label class="small">AC<input id="ncAc" type="number" value="15" style="width:100%;margin-top:3px"></label>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">
+        <label class="small">STR<input id="ncSTR" type="number" value="10" style="width:100%;margin-top:2px"></label>
+        <label class="small">DEX<input id="ncDEX" type="number" value="14" style="width:100%;margin-top:2px"></label>
+        <label class="small">CON<input id="ncCON" type="number" value="14" style="width:100%;margin-top:2px"></label>
+        <label class="small">INT<input id="ncINT" type="number" value="10" style="width:100%;margin-top:2px"></label>
+        <label class="small">WIS<input id="ncWIS" type="number" value="12" style="width:100%;margin-top:2px"></label>
+        <label class="small">CHA<input id="ncCHA" type="number" value="10" style="width:100%;margin-top:2px"></label>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button id="btnCancelNewChar">Annuleren</button>
+      <button id="btnSaveNewChar" class="primary">Opslaan &amp; Openen</button>
+    </div>
+  `;
+  document.getElementById('newCharModal').style.display = 'flex';
+  document.getElementById('btnCloseNewChar').onclick = () => document.getElementById('newCharModal').style.display = 'none';
+  document.getElementById('btnCancelNewChar').onclick = () => document.getElementById('newCharModal').style.display = 'none';
+
+  document.getElementById('btnSaveNewChar').onclick = () => {
+    const name = document.getElementById('ncName').value.trim();
+    if (!name) return showToast('Vul eerst een naam in');
+    const classId = document.getElementById('ncClass').value;
+    const hitDie = classId === 'barbarian' ? 12 : (classId === 'fighter' ? 10 : 8);
+    const avgHpGain = (hitDie / 2) + 1;
+    const id = 'custom_' + Date.now();
+    STATE.customChars[id] = {
+      name,
+      theme: 'sam',
+      classId,
+      subclass: document.getElementById('ncSpecies').value.trim() || 'Adventurer',
+      species: document.getElementById('ncSpecies').value.trim() || 'Hero',
+      avatar: 'icon.svg',
+      baseLevel: parseInt(document.getElementById('ncLvl').value, 10) || 3,
+      baseMaxHp: parseInt(document.getElementById('ncHp').value, 10) || 24,
+      baseAc: parseInt(document.getElementById('ncAc').value, 10) || 15,
+      baseSpeed: 30,
+      hitDie,
+      avgHpGain,
+      asiLevels: [4, 8, 12, 16, 19],
+      stats: {
+        STR: parseInt(document.getElementById('ncSTR').value, 10) || 10,
+        DEX: parseInt(document.getElementById('ncDEX').value, 10) || 10,
+        CON: parseInt(document.getElementById('ncCON').value, 10) || 10,
+        INT: parseInt(document.getElementById('ncINT').value, 10) || 10,
+        WIS: parseInt(document.getElementById('ncWIS').value, 10) || 10,
+        CHA: parseInt(document.getElementById('ncCHA').value, 10) || 10
+      },
+      saveProfs: ['DEX', 'CON'],
+      skillProfs: ['Perception', 'Stealth'],
+      expertise: [],
+      gold: 10,
+      consumables: [{ id: 'pot_heal', name: 'Potion of Healing (2d4 + 2 HP)', count: 2, max: 5, healDice: '2d4', healBonus: 2 }],
+      gear: ['Standaard uitrusting'],
+      profile: ['<b>Aangepast personage</b>'],
+      notes: []
+    };
+    STATE.activeChar = id;
+    STATE.party.push({ id: 'p_' + id, heroId: id, conds: [] });
+    saveState();
+    document.getElementById('newCharModal').style.display = 'none';
+    renderCharacter();
+    showToast(`✨ ${name} aangemaakt & toegevoegd aan roster!`);
+  };
+};
+
+// ==========================================
 // FYSIEKE DICE REKENHULP & DIGITALE ROLLS
 // ==========================================
 function handleD20Click(label, bonus) {
@@ -1024,7 +1458,7 @@ function openPhysicalDiceHelper(a) {
       <div style="background:#121821;border:1px solid var(--soft);border-radius:12px;padding:12px">
         <div class="label">${isAttack ? '2. Schade bij raak (Damage Dice)' : 'Dobbelsteen formule'}</div>
         <div style="font-size:22px;font-weight:900;color:#f7e7ac;margin:4px 0" id="physDmgFormulaTxt">${dmgFormula}</div>
-        <div class="small" id="physCritHint">Bij een Critical Hit (${critAt}–20): verdubbel alle schade-dobbelstenen!</div>
+        <div class="small">Bij een Critical Hit (${critAt}–20): verdubbel alle schade-dobbelstenen!</div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
           <button id="btnTogglePhysCrit" class="dmg" style="font-size:12px">⚡ Toon Crit-formule (2x dice)</button>
           <button id="btnDigitalFallback" style="font-size:12px">💻 Laat app toch rollen</button>
@@ -1180,12 +1614,13 @@ document.getElementById('btnAddGear').onclick = () => {
 };
 
 // ==========================================
-// HP, DEATH SAVES & RESTS
+// HP, CONCENTRATIE CHECK, DEATH SAVES & RESTS
 // ==========================================
 document.querySelectorAll('[data-hp]').forEach(btn => {
   btn.onclick = () => {
     const { dyn, computed } = getCharData();
-    let delta = parseInt(btn.dataset.hp, 10);
+    const rawDelta = parseInt(btn.dataset.hp, 10);
+    let delta = rawDelta;
     if (delta < 0 && dyn.tempHp > 0) {
       const absorbed = Math.min(dyn.tempHp, Math.abs(delta));
       dyn.tempHp -= absorbed;
@@ -1194,6 +1629,13 @@ document.querySelectorAll('[data-hp]').forEach(btn => {
     dyn.hp = Math.max(0, Math.min(computed.maxHp, dyn.hp + delta));
     saveState();
     renderCharacter();
+
+    // Automatische Concentratie-check waarschuwing bij schade
+    if (rawDelta < 0 && dyn.concentrating && dyn.hp > 0) {
+      const dc = Math.max(10, Math.floor(Math.abs(rawDelta) / 2));
+      const conSave = mod(computed.stats.CON) + (computed.saveProfs.includes('CON') ? computed.prof : 0);
+      showToast(`🔮 Concentratie Check nodig! Rol CON Save (${fmtMod(conSave)}) vs DC ${dc}`);
+    }
   };
 });
 
@@ -1258,6 +1700,7 @@ document.getElementById('btnLongRest').onclick = () => {
   dyn.tempHp = 0;
   dyn.deathSucc = 0;
   dyn.deathFail = 0;
+  dyn.concentrating = false;
   dyn.hitDice = Math.min(computed.maxHitDice, dyn.hitDice + Math.max(1, Math.floor(computed.maxHitDice / 2)));
   computed.resources.forEach(r => dyn.res[r.id] = r.max);
   saveState();
@@ -1385,18 +1828,71 @@ soundBtn.onclick = () => {
 document.getElementById('btnClearLog').onclick = () => { STATE.log = []; saveState(); renderLog(); };
 
 // ==========================================
-// PARTY & VIJANDEN
+// PARTY & LIVE COMPANIONS
 // ==========================================
 function renderParty() {
+  const allChars = getAllBaseChars();
+
+  // Roster-balk: elke Hero kan met 1 klik als Companion in de party gezet worden
+  const rosterEl = document.getElementById('rosterChips');
+  rosterEl.innerHTML = Object.entries(allChars).map(([cid, c]) => {
+    const inParty = STATE.party.some(p => p.heroId === cid);
+    return `<button class="roster-chip ${inParty ? 'in-party' : ''}" data-tog-hero="${cid}">
+      ${inParty ? '✓' : '+'} ${c.name} ${cid === STATE.activeChar ? '(Actieve Hero)' : ''}
+    </button>`;
+  }).join('');
+
+  rosterEl.querySelectorAll('[data-tog-hero]').forEach(btn => {
+    btn.onclick = () => {
+      const cid = btn.dataset.togHero;
+      const existingIdx = STATE.party.findIndex(p => p.heroId === cid);
+      if (existingIdx >= 0) {
+        STATE.party.splice(existingIdx, 1);
+        showToast(`${allChars[cid].name} uit party gehaald`);
+      } else {
+        STATE.party.push({ id: 'c_' + cid, heroId: cid, conds: [] });
+        showToast(`${allChars[cid].name} toegevoegd als Companion!`);
+      }
+      saveState();
+      renderParty();
+    };
+  });
+
+  // Party Cards (live gekoppeld aan Hero data indien heroId aanwezig is!)
   const list = document.getElementById('partyList');
-  list.innerHTML = STATE.party.map((m, idx) => `
-    <div class="party-card">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <div><b style="font-size:15px">${m.name}</b> <span class="small">• AC ${m.ac}</span></div>
-        <div style="display:flex;align-items:center;gap:6px">
+  list.innerHTML = STATE.party.map((m, idx) => {
+    let name = m.name;
+    let hp = m.hp;
+    let maxHp = m.maxHp;
+    let ac = m.ac;
+    let subTag = 'NPC / Vijand';
+    let avatar = '';
+
+    if (m.heroId && allChars[m.heroId]) {
+      const cData = getCharData(m.heroId);
+      name = cData.base.name;
+      hp = cData.dyn.hp;
+      maxHp = cData.computed.maxHp;
+      ac = cData.computed.ac;
+      avatar = cData.base.avatar || 'icon.svg';
+      subTag = `Lvl ${cData.computed.level} ${cData.base.subclass}`;
+    }
+
+    return `
+    <div class="party-card ${m.heroId ? 'hero-linked' : ''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${avatar ? `<img src="${avatar}" onerror="this.src='icon.svg'" class="party-avatar" alt="">` : ''}
+          <div>
+            <b style="font-size:15px">${name}</b>
+            <div class="small">${subTag} • AC ${ac}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          ${m.heroId ? `<button class="primary" style="padding:4px 9px;font-size:11px" data-play-hero="${m.heroId}">🎮 Speel als Hero</button>` : ''}
           <button class="dmg" style="padding:4px 9px" data-pidx="${idx}" data-d="-5">-5</button>
           <button class="dmg" style="padding:4px 9px" data-pidx="${idx}" data-d="-1">-1</button>
-          <b style="min-width:54px;text-align:center">${m.hp}/${m.maxHp}</b>
+          <b style="min-width:54px;text-align:center">${hp}/${maxHp}</b>
           <button class="heal" style="padding:4px 9px" data-pidx="${idx}" data-d="1">+1</button>
           <button style="padding:4px 8px;color:#9ab0c7" data-del="${idx}">✕</button>
         </div>
@@ -1405,21 +1901,44 @@ function renderParty() {
         ${CONDITIONS.map(c => `<span class="cond-chip ${(m.conds || []).includes(c) ? 'on' : ''}" data-pidx="${idx}" data-cond="${c}">${c}</span>`).join('')}
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('') || '<div class="small">Geen companions of vijanden in de party. Klik hierboven op een held uit het roster!</div>';
+
+  list.querySelectorAll('[data-play-hero]').forEach(b => {
+    b.onclick = () => {
+      STATE.activeChar = b.dataset.playHero;
+      saveState();
+      renderCharacter();
+      switchTab('char');
+      showToast(`Actieve Hero gewisseld naar ${getAllBaseChars()[STATE.activeChar].name}`);
+    };
+  });
 
   list.querySelectorAll('[data-d]').forEach(b => {
     b.onclick = () => {
       const m = STATE.party[parseInt(b.dataset.pidx, 10)];
-      m.hp = Math.max(0, Math.min(m.maxHp, m.hp + parseInt(b.dataset.d, 10)));
-      saveState(); renderParty();
+      const delta = parseInt(b.dataset.d, 10);
+      if (m.heroId && allChars[m.heroId]) {
+        const cData = getCharData(m.heroId);
+        cData.dyn.hp = Math.max(0, Math.min(cData.computed.maxHp, cData.dyn.hp + delta));
+        saveState();
+        renderCharacter();
+      } else {
+        m.hp = Math.max(0, Math.min(m.maxHp, m.hp + delta));
+        saveState();
+        renderParty();
+      }
     };
   });
+
   list.querySelectorAll('[data-del]').forEach(b => {
     b.onclick = () => {
       STATE.party.splice(parseInt(b.dataset.del, 10), 1);
-      saveState(); renderParty();
+      saveState();
+      renderParty();
     };
   });
+
   list.querySelectorAll('[data-cond]').forEach(chip => {
     chip.onclick = () => {
       const m = STATE.party[parseInt(chip.dataset.pidx, 10)];
@@ -1427,7 +1946,8 @@ function renderParty() {
       const c = chip.dataset.cond;
       if (m.conds.includes(c)) m.conds = m.conds.filter(x => x !== c);
       else m.conds.push(c);
-      saveState(); renderParty();
+      saveState();
+      renderParty();
     };
   });
 }
@@ -1439,10 +1959,45 @@ document.getElementById('btnAddMember').onclick = () => {
   if (!name) return;
   STATE.party.push({ id: 'm' + Date.now(), name, hp: maxHp, maxHp, ac, conds: [] });
   document.getElementById('newMemberName').value = '';
-  saveState(); renderParty();
+  saveState();
+  renderParty();
+};
+
+// ==========================================
+// JSON EXPORT & IMPORT (VOOR SESSIE-SYNC)
+// ==========================================
+document.getElementById('btnExportJson').onclick = () => {
+  const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `dnd5e-party-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  showToast('💾 Backup geëxporteerd!');
+};
+
+document.getElementById('inpImportJson').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (parsed && typeof parsed === 'object' && parsed.chars) {
+        STATE = parsed;
+        saveState();
+        renderCharacter();
+        renderLog();
+        showToast('📂 Party & characters succesvol geïmporteerd!');
+      } else {
+        showToast('Ongeldig backup-bestand');
+      }
+    } catch (err) {
+      showToast('Fout bij lezen van JSON');
+    }
+  };
+  reader.readAsText(file);
 };
 
 // Init
 renderCharacter();
 renderLog();
-renderParty();

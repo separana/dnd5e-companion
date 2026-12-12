@@ -1,67 +1,102 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>D&amp;D 5e – Tabletop Companion</title>
   <meta name="theme-color" content="#0b0d10">
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/jpg" href="icon.jpg?v=6">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="icon" type="image/jpg" href="icon.jpg?v=7">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="theme-sam">
   <header>
     <div class="wrap header-flex">
-      <div class="char-identity">
-        <img id="charAvatar" src="sam.jpg" alt="Portret" class="avatar">
+      <div class="char-identity" id="playerHeaderIdentity">
+        <img id="charAvatar" src="sam.jpg" alt="Portrait" class="avatar">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <h1 id="charTitle">Sam</h1>
-            <button id="btnInspire" class="insp-coin" title="Heroic Inspiration aan/uit">✦ Inspiration</button>
-            <button id="btnPersona" class="persona-btn" style="display:none" title="Wissel tussen Exaltio en Dimio">🎭 Exaltio</button>
+            <button id="btnInspire" class="insp-coin" title="Toggle Heroic Inspiration">✦ Inspiration</button>
+            <button id="btnPersona" class="persona-btn" style="display:none" title="Switch between Exaltio and Dimio">🎭 Exaltio</button>
           </div>
           <div class="sub" id="charSub">Level 3 Human Champion Fighter • Folk Hero</div>
         </div>
       </div>
 
-      <div class="header-actions">
-        <div class="level-controls">
-          <button id="btnLevelUp" class="primary" title="Stijg een level en kies nieuwe abilities/feats">⬆️ Level Up</button>
-          <button id="btnLevelDown" style="padding:7px 9px;font-size:12px" title="Laatste level-up ongedaan maken">↩</button>
+      <div class="char-identity" id="dmHeaderIdentity" style="display:none">
+        <div class="dm-emblem">👑</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <h1>Dungeon Master Screen</h1>
+            <span class="insp-coin active">Table Command</span>
+          </div>
+          <div class="sub">Party Passives • Initiative &amp; Monster HP • Physical Secret Roll Log • Rules</div>
         </div>
-        <select id="charSelect" aria-label="Kies actieve Hero"></select>
-        <button id="btnNewChar" style="padding:7px 10px" title="Nieuwe Hero of Companion aanmaken">+ Hero</button>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch-pill" title="Switch between Player Sheet and DM Screen">
+          <button id="btnAppModePlayer" class="play-btn active">🛡️ Player</button>
+          <button id="btnAppModeDm" class="play-btn">👑 DM Mode</button>
+        </div>
+
+        <div id="playerHeaderControls" class="header-actions">
+          <div class="level-controls">
+            <button id="btnLevelUp" class="primary" title="Level up and choose new abilities or feats">⬆️ Level Up</button>
+            <button id="btnLevelDown" style="padding:7px 9px;font-size:12px" title="Undo last level-up">↩</button>
+          </div>
+          <select id="charSelect" aria-label="Select active Hero"></select>
+          <button id="btnNewChar" style="padding:7px 10px" title="Create a new Hero or Companion">+ Hero</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <div class="toolbar">
+  <!-- PLAYER TOOLBAR -->
+  <div class="toolbar" id="playerToolbar">
     <div class="wrap toolbar-flex">
       <div class="tabs">
         <div class="tab active" id="tab-char">Combat &amp; Skills</div>
-        <div class="tab" id="tab-bag">Inventory &amp; Goud</div>
-        <div class="tab" id="tab-dice">Dobbelstenen</div>
+        <div class="tab" id="tab-bag">Inventory &amp; Gold</div>
+        <div class="tab" id="tab-dice">Dice Roller</div>
         <div class="tab" id="tab-party">Party &amp; Companions</div>
-        <div class="tab" id="tab-rules">Roleplay &amp; Regels</div>
+        <div class="tab" id="tab-rules">Roleplay &amp; Rules</div>
       </div>
 
-      <div class="playstyle-toggle" title="Kies of je met echte dobbelstenen aan tafel speelt of digitaal rolt">
-        <button id="btnPlayDigital" class="play-btn active">💻 Digitale Dice</button>
-        <button id="btnPlayPhysical" class="play-btn">🎲 Fysieke Dice</button>
+      <div class="playstyle-toggle" title="Choose whether you roll physical dice at the table or digital dice in the app">
+        <button id="btnPlayDigital" class="play-btn active">💻 Digital Dice</button>
+        <button id="btnPlayPhysical" class="play-btn">🎲 Physical Dice</button>
       </div>
     </div>
   </div>
 
-  <main>
+  <!-- DM TOOLBAR -->
+  <div class="toolbar" id="dmToolbar" style="display:none">
+    <div class="wrap toolbar-flex">
+      <div class="tabs">
+        <div class="tab active" id="dmtab-overview">👁️ Party &amp; Initiative</div>
+        <div class="tab" id="dmtab-secret">🎲 Secret Roll Log</div>
+        <div class="tab" id="dmtab-ref">📖 DM Quick Reference</div>
+        <div class="tab" id="dmtab-notes">📝 Session Scratchpad</div>
+      </div>
+      <div class="small" style="font-weight:700;color:var(--gold)" id="dmRoundBadge">Round 1</div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       PLAYER VIEW
+       ========================================== -->
+  <main id="playerMain">
     <!-- TAB 1: COMBAT & SKILLS -->
     <section id="view-char">
       <div class="turn-bar">
-        <span class="small" style="font-weight:700">BEURT:</span>
+        <span class="small" style="font-weight:700">TURN:</span>
         <button class="turn-chip" data-turn="action">⚔️ Action</button>
         <button class="turn-chip" data-turn="bonus">⚡ Bonus Action</button>
         <button class="turn-chip" data-turn="reaction">🛡️ Reaction</button>
-        <button id="btnConcentrate" class="turn-chip" title="Concentratie op een spreuk aan/uit">🔮 Concentratie</button>
-        <button id="btnResetTurn" style="margin-left:auto;padding:4px 9px;font-size:11px">↻ Nieuwe beurt</button>
+        <button id="btnConcentrate" class="turn-chip" title="Toggle spell concentration">🔮 Concentration</button>
+        <button id="btnResetTurn" style="margin-left:auto;padding:4px 9px;font-size:11px">↻ New Turn</button>
       </div>
 
       <div class="panel">
@@ -80,11 +115,11 @@
 
         <div class="progress"><i id="hpBar"></i></div>
 
-        <!-- Death Saves (verschijnt automatisch bij 0 HP) -->
+        <!-- Death Saves (appears automatically at 0 HP) -->
         <div id="deathSavesBox" class="death-box" style="display:none">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <b style="color:#fca5a5;font-size:13px">💀 Death Saving Throws (0 HP)</b>
-            <button id="btnRollDeath" class="primary" style="padding:5px 10px;font-size:12px">Rol Death Save (d20)</button>
+            <button id="btnRollDeath" class="primary" style="padding:5px 10px;font-size:12px">Roll Death Save (d20)</button>
           </div>
           <div class="death-rows">
             <div class="death-track">
@@ -114,52 +149,52 @@
       </div>
 
       <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
           <div class="label">Abilities &amp; Checks</div>
           <div class="small" id="featsSummaryTxt"></div>
         </div>
         <div class="ability-grid" id="abilityGrid"></div>
 
-        <details class="skills-details">
-          <summary>▸ Alle 18 Skills &amp; Saving Throws bekijken</summary>
+        <details class="skills-details" open>
+          <summary>▸ All 18 Skills &amp; Saving Throws (Tap skill to roll • Tap ⓘ for rules &amp; DCs)</summary>
           <div class="saves-row" id="savesGrid"></div>
           <div class="skills-grid" id="skillsGrid"></div>
         </details>
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Class Resources &amp; Spell Slots (schaalt met level)</div>
+        <div class="label" style="margin-bottom:8px">Class Resources &amp; Spell Slots (Scales with Level)</div>
         <div id="resourcesList" class="res-list"></div>
       </div>
 
-      <!-- SPELLBOOK (verschijnt automatisch bij Spellcasters zoals Exaltio/Dimio) -->
+      <!-- SPELLBOOK (appears automatically for Spellcasters) -->
       <div class="panel" id="spellbookPanel" style="display:none">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-          <div class="label">Spellbook &amp; Cantrips</div>
+          <div class="label">Spellbook &amp; Cantrips (Tap ⓘ for full spell details &amp; casting)</div>
           <div class="small" id="spellStatsTxt">Spell Save DC 13 • Spell Attack +5</div>
         </div>
         <div id="spellList" class="gear-list"></div>
         <div class="bar" style="margin-top:10px">
-          <input id="newSpellInput" type="text" placeholder="Nieuwe spreuk toevoegen (bv. Lvl 1: Healing Word (Bonus Action))..." style="flex:1">
-          <button id="btnAddSpell" class="primary">+ Spreuk</button>
+          <input id="newSpellInput" type="text" placeholder="Add spell (e.g., Lvl 1: Healing Word, Bless, Shield)..." style="flex:1">
+          <button id="btnAddSpell" class="primary">+ Spell</button>
         </div>
       </div>
 
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
-          <div class="label">Snelle Aanvallen &amp; Acties</div>
+          <div class="label">Quick Attacks &amp; Actions</div>
           <div id="actionTogglesWrap" style="display:flex;gap:6px;flex-wrap:wrap"></div>
         </div>
         <div id="actionsList" class="act-list"></div>
       </div>
     </section>
 
-    <!-- TAB 2: INVENTORY & GOUD -->
+    <!-- TAB 2: INVENTORY & GOLD -->
     <section id="view-bag" style="display:none">
       <div class="panel">
         <div class="gold-header">
           <div>
-            <div class="label">Beurs (Gold Pieces)</div>
+            <div class="label">Coin Purse (Gold Pieces)</div>
             <div class="gold-val"><span id="goldCount">10</span> <span class="muted" style="font-size:16px">GP</span></div>
           </div>
           <div style="display:flex;gap:6px">
@@ -172,53 +207,53 @@
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Magische Wapen- &amp; Armor-Upgrades (past direct stats aan)</div>
+        <div class="label" style="margin-bottom:8px">Magic Weapon &amp; Armor Upgrades (Updates stats automatically)</div>
         <div class="upgrade-grid">
-          <label class="small">Wapen Bonus
+          <label class="small">Weapon Bonus
             <select id="selWeaponBonus" style="width:100%;margin-top:4px">
-              <option value="0">+0 Standaard Wapen</option>
-              <option value="1">+1 Magisch Wapen (+1 Hit &amp; Dmg)</option>
-              <option value="2">+2 Magisch Wapen (+2 Hit &amp; Dmg)</option>
-              <option value="3">+3 Magisch Wapen (+3 Hit &amp; Dmg)</option>
+              <option value="0">+0 Standard Weapon</option>
+              <option value="1">+1 Magic Weapon (+1 Hit &amp; Dmg)</option>
+              <option value="2">+2 Magic Weapon (+2 Hit &amp; Dmg)</option>
+              <option value="3">+3 Magic Weapon (+3 Hit &amp; Dmg)</option>
             </select>
           </label>
-          <label class="small">Armor / Schild Bonus
+          <label class="small">Armor / Shield Bonus
             <select id="selArmorBonus" style="width:100%;margin-top:4px">
-              <option value="0">+0 Standaard Uitrusting</option>
+              <option value="0">+0 Standard Gear</option>
               <option value="1">+1 Armor / Ring of Protection (+1 AC)</option>
               <option value="2">+2 Armor / Shield (+2 AC)</option>
-              <option value="3">+3 Legendarisch (+3 AC)</option>
+              <option value="3">+3 Legendary (+3 AC)</option>
             </select>
           </label>
         </div>
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Healing Potions &amp; Verbruik</div>
+        <div class="label" style="margin-bottom:8px">Healing Potions &amp; Consumables</div>
         <div id="consumablesList" class="res-list"></div>
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Wapens, Uitrusting &amp; Persoonlijke Spullen</div>
+        <div class="label" style="margin-bottom:8px">Weapons, Equipment &amp; Personal Items</div>
         <div id="gearList" class="gear-list"></div>
         <div class="bar" style="margin-top:10px">
-          <input id="newGearInput" type="text" placeholder="Nieuw item toevoegen (bv. Cloak of Protection)..." style="flex:1">
+          <input id="newGearInput" type="text" placeholder="Add new item (e.g., Cloak of Protection)..." style="flex:1">
           <button id="btnAddGear" class="primary">+ Item</button>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: DOBBELSTENEN -->
+    <!-- TAB 3: DICE ROLLER -->
     <section id="view-dice" style="display:none">
       <div class="panel">
         <div class="dice-result-box" id="diceResultBox">
-          <div class="small" id="rollFormula">Kies een dobbelsteen of actie</div>
+          <div class="small" id="rollFormula">Choose a die or action</div>
           <div class="roll-total" id="rollTotal">—</div>
           <div class="small" id="rollDetail"></div>
         </div>
 
         <div class="mode-row">
-          <button class="mode-btn active" data-mode="norm">Normaal</button>
+          <button class="mode-btn active" data-mode="norm">Normal</button>
           <button class="mode-btn" data-mode="adv">Advantage (2d20↑)</button>
           <button class="mode-btn" data-mode="dis">Disadvantage (2d20↓)</button>
         </div>
@@ -231,14 +266,14 @@
           <button class="die-btn" data-die="6">d6</button>
           <button class="die-btn" data-die="4">d4</button>
           <button class="die-btn" data-die="100">d100</button>
-          <button id="btnSoundToggle" class="die-btn" style="font-size:13px">🔊 Geluid</button>
+          <button id="btnSoundToggle" class="die-btn" style="font-size:13px">🔊 Sound</button>
         </div>
       </div>
 
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <div class="label">Roll Geschiedenis</div>
-          <button id="btnClearLog" style="padding:4px 9px;font-size:12px">Wissen</button>
+          <div class="label">Roll History</div>
+          <button id="btnClearLog" style="padding:4px 9px;font-size:12px">Clear</button>
         </div>
         <div id="rollLog" class="roll-log"></div>
       </div>
@@ -247,35 +282,35 @@
     <!-- TAB 4: PARTY & COMPANIONS -->
     <section id="view-party" style="display:none">
       <div class="panel">
-        <div class="label" style="margin-bottom:6px">Roster: Zet Heroes als Actieve Companion in de Party (live HP/AC koppeling)</div>
-        <div class="small" style="margin-bottom:10px">Klik op een held om hem/haar aan de party toe te voegen, of tik op <b>Speel als Hero</b> om het volledige karakterblad te openen.</div>
+        <div class="label" style="margin-bottom:6px">Roster: Toggle Heroes as Active Party Companions (Live HP/AC Sync)</div>
+        <div class="small" style="margin-bottom:10px">Tap a hero to add or remove them from the active party, or tap <b>Play as Hero</b> to switch to their character sheet.</div>
         <div id="rosterChips" class="cond-row"></div>
       </div>
 
       <div class="panel">
-        <div class="label" style="margin-bottom:6px">Losse NPC / Vijand toevoegen</div>
+        <div class="label" style="margin-bottom:6px">Add NPC or Enemy</div>
         <div class="bar">
-          <input id="newMemberName" type="text" placeholder="Naam (bv. Goblin 1 / Wolf)" style="flex:1;min-width:140px">
+          <input id="newMemberName" type="text" placeholder="Name (e.g., Goblin 1 / Dire Wolf)" style="flex:1;min-width:140px">
           <input id="newMemberHp" type="number" placeholder="Max HP" style="width:85px">
           <input id="newMemberAc" type="number" placeholder="AC" style="width:70px">
-          <button id="btnAddMember" class="primary">+ NPC / Vijand</button>
+          <button id="btnAddMember" class="primary">+ Add NPC / Enemy</button>
         </div>
       </div>
 
       <div id="partyList" class="party-list"></div>
     </section>
 
-    <!-- TAB 5: ROLEPLAY, REGELS & SYNC -->
+    <!-- TAB 5: ROLEPLAY, RULES & SYNC -->
     <section id="view-rules" style="display:none">
       <div class="panel">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
-            <div class="label">Sessie Sync &amp; Backup (JSON)</div>
-            <div class="small">Deel alle characters, levels, HP en loot met je vriend of bewaar een backup.</div>
+            <div class="label">Session Sync &amp; Backup (JSON)</div>
+            <div class="small">Export all characters, levels, HP, DM notes, and loot to share or back up.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="btnExportJson" class="primary">💾 Exporteer JSON</button>
-            <label class="file-btn">📂 Importeer JSON<input type="file" id="inpImportJson" accept=".json" style="display:none"></label>
+            <button id="btnExportJson" class="primary">💾 Export JSON</button>
+            <label class="file-btn">📂 Import JSON<input type="file" id="inpImportJson" accept=".json" style="display:none"></label>
           </div>
         </div>
       </div>
@@ -283,32 +318,152 @@
       <div class="panel" id="charProfileBox"></div>
       <div class="panel" id="charNotesBox"></div>
       <div class="panel">
-        <div class="label" style="margin-bottom:8px">Handige 5e Combat Regels</div>
-        <div class="rule-item"><b>Beurt-opbouw:</b> 1 Movement + 1 Action + evt. 1 Bonus Action + 1 Reaction (buiten je beurt, bv. Opportunity Attack).</div>
-        <div class="rule-item"><b>Concentratie Check:</b> Krijg je schade terwijl je op een spreuk concentreert? Rol een <b>Constitution Saving Throw</b> tegen <b>DC 10</b> of <b>de helft van de schade</b> (hoogste telt).</div>
-        <div class="rule-item"><b>Shove Prone + Grapple combo:</b> Vervang 1 aanval door <i>Shove</i> (Athletics vs. Athletics/Acrobatics) om doelwit Prone te duwen (melee aanvallen hebben Advantage). Gebruik daarna <i>Grapple</i> zodat snelheid 0 wordt en hij niet kan opstaan.</div>
-        <div class="rule-item"><b>Help Actie:</b> Geef een bondgenoot Advantage op de eerstvolgende aanval tegen een vijand binnen 5 ft van jou.</div>
-        <div class="rule-item"><b>Death Saves:</b> Op 0 HP rol je elke beurt een kale d20: 10+ = succes (3x = stabiel), 9 of lager = faal (3x = dood). Natuurlijke 20 = direct terug met 1 HP!</div>
+        <div class="label" style="margin-bottom:8px">Essential 5e Combat Rules</div>
+        <div class="rule-item"><b>Turn Economy:</b> 1 Movement + 1 Action + optional 1 Bonus Action + 1 Reaction (outside your turn, e.g., Opportunity Attack).</div>
+        <div class="rule-item"><b>Concentration Check:</b> When taking damage while concentrating on a spell, make a <b>Constitution Saving Throw</b> against <b>DC 10</b> or <b>half the damage taken</b> (whichever is higher).</div>
+        <div class="rule-item"><b>Shove Prone + Grapple Combo:</b> Replace 1 attack with <i>Shove</i> (Athletics vs. Athletics/Acrobatics) to knock a target Prone (melee attacks gain Advantage). Follow with <i>Grapple</i> to drop their speed to 0 so they cannot stand up.</div>
+        <div class="rule-item"><b>Help Action:</b> Grant an ally Advantage on their next attack roll against an enemy within 5 ft of you.</div>
+        <div class="rule-item"><b>Death Saves:</b> At 0 HP, roll a flat d20 each turn: 10+ = success (3 = stable), 9 or lower = failure (3 = dead). Natural 20 = immediately regain 1 HP!</div>
       </div>
     </section>
   </main>
+
+  <!-- ==========================================
+       DM MODE VIEW
+       ========================================== -->
+  <main id="dmMain" style="display:none">
+    <!-- DM TAB 1: PARTY CHEAT-SHEET & INITIATIVE TRACKER -->
+    <section id="dmview-overview">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div class="label">Party Cheat-Sheet (Passives, AC, HP &amp; Save DCs)</div>
+            <div class="small">Live stats synced from your active party characters</div>
+          </div>
+        </div>
+        <div id="dmPartyGrid" class="dm-party-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div class="label">Combat &amp; Initiative Tracker</div>
+            <div class="small">Track turn order, monster HP, concentration, and conditions</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="btnDmImportParty" title="Load active party members into initiative">📥 Load Party</button>
+            <button id="btnDmSortInit" title="Sort highest initiative to lowest">⇅ Sort</button>
+            <button id="btnDmNextTurn" class="primary">⏭️ Next Turn</button>
+            <button id="btnDmResetCombat" class="dmg" style="padding:7px 10px">Reset</button>
+          </div>
+        </div>
+
+        <div class="bar" style="margin-bottom:12px">
+          <input id="dmInitName" type="text" placeholder="Combatant (e.g., Goblin Boss, Sam)" style="flex:1;min-width:140px">
+          <input id="dmInitVal" type="number" placeholder="Init" style="width:72px">
+          <input id="dmInitHp" type="number" placeholder="Max HP" style="width:82px">
+          <input id="dmInitAc" type="number" placeholder="AC" style="width:68px">
+          <button id="btnDmAddCombatant" class="primary">+ Add</button>
+        </div>
+
+        <div id="dmInitList" class="party-list"></div>
+      </div>
+    </section>
+
+    <!-- DM TAB 2: PHYSICAL DICE SECRET ROLL LOG -->
+    <section id="dmview-secret" style="display:none">
+      <div class="panel">
+        <div class="label" style="margin-bottom:6px">Physical Dice Secret Roll Log</div>
+        <div class="small" style="margin-bottom:12px">Record secret rolls made with real physical dice behind the screen (e.g., hidden Perception, Stealth, Insight, or enemy saves) without alerting the players.</div>
+
+        <div class="dm-secret-form">
+          <select id="dmSecretWho" aria-label="Target or Check Subject"></select>
+          <input id="dmSecretSkill" type="text" placeholder="Check / Save (e.g., Passive Perception, Enemy Stealth)">
+          <input id="dmSecretRoll" type="number" placeholder="Physical Total">
+          <input id="dmSecretDc" type="number" placeholder="DC (optional)">
+          <input id="dmSecretNote" type="text" placeholder="Secret note (e.g., Notices tripwire, Ambush stays hidden)" style="grid-column:1 / -1">
+          <button id="btnDmLogSecret" class="primary" style="grid-column:1 / -1">🔒 Log Secret Physical Roll</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div class="label">Recorded Secret Rolls</div>
+          <button id="btnDmClearSecrets" style="padding:4px 9px;font-size:12px">Clear Log</button>
+        </div>
+        <div id="dmSecretList" class="roll-log" style="max-height:380px"></div>
+      </div>
+    </section>
+
+    <!-- DM TAB 3: QUICK REFERENCE (CONDITIONS, COVER, GRAPPLE, DCs) -->
+    <section id="dmview-ref" style="display:none">
+      <div class="panel">
+        <div class="label" style="margin-bottom:8px">All 15 D&amp;D 5e Conditions (Tap any condition for full rules)</div>
+        <div id="dmConditionsGrid" class="dm-cond-grid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="label" style="margin-bottom:8px">Cover, Combat Actions &amp; Vision Cheat-Sheet</div>
+        <div class="rule-item"><b>Half Cover (+2 AC &amp; DEX Saves):</b> Low wall, furniture, creatures, or narrow tree trunk blocking at least half the target.</div>
+        <div class="rule-item"><b>Three-Quarters Cover (+5 AC &amp; DEX Saves):</b> Portcullis, arrow slit, or thick tree trunk blocking three-quarters of the target.</div>
+        <div class="rule-item"><b>Total Cover:</b> Target cannot be targeted directly by an attack or spell (though area spells may still reach around corners).</div>
+        <div class="rule-item"><b>Grapple &amp; Shove:</b> Requires at least one free hand (for Grapple) and a target no more than one size larger. Contested <b>Athletics</b> vs. target's <b>Athletics or Acrobatics</b>.</div>
+        <div class="rule-item"><b>Light &amp; Obscurement:</b> <i>Dim Light</i> (Lightly Obscured) imposes Disadvantage on Wisdom (Perception) checks relying on sight. <i>Darkness</i> (Heavily Obscured) effectively inflicts the <b>Blinded</b> condition without Darkvision.</div>
+        <div class="rule-item"><b>Falling &amp; Suffocation:</b> 1d6 bludgeoning damage per 10 ft fallen (max 20d6), landing Prone unless damage is avoided. A creature can hold its breath for <code>1 + CON mod</code> minutes (min 30 seconds).</div>
+      </div>
+
+      <div class="panel">
+        <div class="label" style="margin-bottom:8px">Typical Difficulty Classes (DCs) &amp; Travel Pace</div>
+        <div class="dm-dc-grid">
+          <div class="dm-dc-card"><span>Very Easy</span><b>DC 5</b></div>
+          <div class="dm-dc-card"><span>Easy</span><b>DC 10</b></div>
+          <div class="dm-dc-card"><span>Medium</span><b>DC 15</b></div>
+          <div class="dm-dc-card"><span>Hard</span><b>DC 20</b></div>
+          <div class="dm-dc-card"><span>Very Hard</span><b>DC 25</b></div>
+          <div class="dm-dc-card"><span>Nearly Impossible</span><b>DC 30</b></div>
+        </div>
+        <div class="rule-item" style="margin-top:10px"><b>Fast Pace:</b> 400 ft/min • 4 miles/hr • 30 miles/day (<b>-5 penalty</b> to Passive Perception).</div>
+        <div class="rule-item"><b>Normal Pace:</b> 300 ft/min • 3 miles/hr • 24 miles/day (Able to use Stealth at slow pace only).</div>
+        <div class="rule-item"><b>Slow Pace:</b> 200 ft/min • 2 miles/hr • 18 miles/day (Able to use <b>Stealth</b> while traveling).</div>
+      </div>
+    </section>
+
+    <!-- DM TAB 4: SESSION SCRATCHPAD -->
+    <section id="dmview-notes" style="display:none">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <div>
+            <div class="label">DM Session Scratchpad</div>
+            <div class="small">Auto-saved locally for active plot threads, NPC names, clues, and loot reminders</div>
+          </div>
+          <span class="small" id="dmNotesSavedStatus" style="color:var(--ok)">✓ Auto-saved</span>
+        </div>
+        <textarea id="dmScratchpad" rows="14" placeholder="Write session notes, NPC names, active timers, clues, or monster tactics here..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- UNIVERSAL INFO MODAL (SKILLS, SPELLS, FEATURES, CONDITIONS) -->
+  <div id="infoModal" class="modal-backdrop" style="display:none">
+    <div class="modal-card" id="infoModalContent"></div>
+  </div>
 
   <!-- LEVEL-UP WIZARD MODAL -->
   <div id="levelModal" class="modal-backdrop" style="display:none">
     <div class="modal-card" id="levelModalContent"></div>
   </div>
 
-  <!-- FYSIEKE DICE REKENHULP MODAL -->
+  <!-- PHYSICAL DICE HELPER MODAL -->
   <div id="physDiceModal" class="modal-backdrop" style="display:none">
     <div class="modal-card" id="physDiceContent"></div>
   </div>
 
-  <!-- NIEUW PERSONAGE MODAL -->
+  <!-- NEW CHARACTER MODAL -->
   <div id="newCharModal" class="modal-backdrop" style="display:none">
     <div class="modal-card" id="newCharContent"></div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=6" defer></script>
+  <script src="script.js?v=7" defer></script>
 </body>
 </html>
